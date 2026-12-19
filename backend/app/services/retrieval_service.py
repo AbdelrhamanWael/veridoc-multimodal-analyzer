@@ -73,29 +73,37 @@ class Hit:
     row: int
     dense: float
     score: float
+    lexical: float = 0.0  # share of the question's content-word stems found in the chunk (0..1)
 
 
 def content_words(q: str) -> set[str]:
-    return {w for w in re.findall(r"[a-z0-9]{3,}", q.lower()) if w not in STOPWORDS}
+    """Content-word stems (first 5 letters, so 'issued'/'issuing' match). Used for the lexical half of hybrid retrieval."""
+    return {w[:5] for w in re.findall(r"[a-z0-9]{3,}", q.lower()) if w not in STOPWORDS}
+
+
+LEXICAL_WEIGHT = 0.15
 
 
 def search(doc_ids: list[str], query_vec: np.ndarray, k: int, *, question: str = "",
            texts: dict[tuple[str, int], str] | None = None) -> list[Hit]:
-    """Top-k chunks across documents. `score` = dense cosine + 0.08 * (question content words found in the chunk)."""
+    """Hybrid top-k over all chunks of every document: `score` = dense cosine + LEXICAL_WEIGHT * (share of the question's content
+    stems found in the chunk). Dense retrieval alone misses exact identifiers and rare terms; lexical alone misses paraphrases.
+    The candidate pool is every chunk (documents are small), so a lexically strong chunk that the dense ranking puts low is
+    still found."""
     qw = content_words(question)
     hits: list[Hit] = []
     for d in doc_ids:
         idx = _load(d)
         if idx is None or idx.ntotal == 0:
             continue
-        sims, rows = idx.search(query_vec.reshape(1, -1), min(k, idx.ntotal))
+        pool = idx.ntotal if (texts is not None and qw) else min(k, idx.ntotal)
+        sims, rows = idx.search(query_vec.reshape(1, -1), pool)
         for sim, row in zip(sims[0], rows[0]):
             if row < 0:
                 continue
-            boost = 0.0
+            lex = 0.0
             if qw and texts is not None and (d, int(row)) in texts:
-                tw = content_words(texts[(d, int(row))])
-                boost = 0.08 * len(qw & tw) / len(qw)
-            hits.append(Hit(d, int(row), float(sim), float(sim) + boost))
+                lex = len(qw & content_words(texts[(d, int(row))])) / len(qw)
+            hits.append(Hit(d, int(row), float(sim), float(sim) + LEXICAL_WEIGHT * lex, lex))
     hits.sort(key=lambda h: -h.score)
     return hits[:k]

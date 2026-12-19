@@ -93,7 +93,21 @@ export const ANSWER_METHOD_LABEL: Record<string, string> = {
   summary: 'Document summary',
   list: 'Extracted list',
   'extractive-qa': 'Transformer QA',
+  'transformer-qa': 'Transformer QA',
+  clarification: 'Needs clarification',
   abstain: 'No answer',
+}
+
+/** Plain-language reason the assistant declined (meta.abstain_code). */
+export const ABSTAIN_LABEL: Record<string, string> = {
+  no_document: 'No processed document',
+  no_related_passage: 'Nothing related in the document',
+  low_model_score: 'Model not sure enough',
+  type_mismatch: 'No passage of the asked kind',
+  unsupported_terms: 'Passage does not support it',
+  low_ocr_quality: 'Page read too poorly',
+  conflicting_evidence: 'Passages disagree',
+  needs_clarification: 'Question is ambiguous',
 }
 export const answerMethodLabel = (m: string) => ANSWER_METHOD_LABEL[m] ?? m.replace(/[-_]/g, ' ')
 

@@ -8,6 +8,7 @@ from app.core.exceptions import NotFoundError, ValidationFailed
 from app.database.database import get_db
 from app.models import Document, ExtractedField, utcnow
 from app.schemas.api import FieldOut, FieldUpdate
+from app.services.summarizer import rebuild_summary
 
 router = APIRouter(prefix="/documents/{doc_id}/fields", tags=["fields"])
 
@@ -42,7 +43,9 @@ def update_field(fid: int, body: FieldUpdate, doc: Document = Depends(get_doc), 
     value = (body.value or "").strip() or None
     f.value = value
     f.is_edited = value != f.original_value
+    f.state = "corrected" if f.is_edited else (f.state if f.state != "corrected" else ("ambiguous" if f.alternatives else "extracted" if f.value else "missing"))
     f.updated_at = utcnow()
+    rebuild_summary(doc)  # the summary states field values: it must follow a correction, never keep the old value
     db.commit()
     return out(f)
 
@@ -51,5 +54,8 @@ def update_field(fid: int, body: FieldUpdate, doc: Document = Depends(get_doc), 
 def revert_field(fid: int, doc: Document = Depends(get_doc), db: Session = Depends(get_db)) -> FieldOut:
     f = _field(doc, fid, db)
     f.value, f.is_edited, f.updated_at = f.original_value, False, utcnow()
+    if f.state == "corrected":
+        f.state = "ambiguous" if (f.value and f.alternatives) else "extracted" if f.value else "missing"
+    rebuild_summary(doc)
     db.commit()
     return out(f)

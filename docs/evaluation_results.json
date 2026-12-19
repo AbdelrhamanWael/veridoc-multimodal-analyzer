@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-15T17:16:30",
+  "generated": "2026-12-19T11:49:11",
   "notes": [],
   "native_dev": {
     "name": "development layouts A and B (10 seeds each)",
@@ -590,7 +590,7 @@
     "overall": {
       "cer": 0.0485,
       "wer": 0.1727,
-      "avg_seconds_per_page": 1.88
+      "avg_seconds_per_page": 1.53
     },
     "classification_on_scans": {
       "n": 48,
@@ -643,43 +643,43 @@
       "errors": {}
     },
     "extraction_on_scans": {
-      "precision": 0.922,
-      "recall": 0.758,
-      "f1": 0.832,
-      "tp": 273,
-      "fp": 23,
-      "fn": 87
+      "precision": 0.918,
+      "recall": 0.811,
+      "f1": 0.861,
+      "tp": 292,
+      "fp": 26,
+      "fn": 68
     },
     "extraction_by_degradation": {
       "clean": {
         "precision": 1.0,
-        "recall": 0.967,
-        "f1": 0.983
+        "recall": 1.0,
+        "f1": 1.0
       },
       "skew": {
-        "precision": 0.915,
-        "recall": 0.717,
-        "f1": 0.804
+        "precision": 0.922,
+        "recall": 0.783,
+        "f1": 0.847
       },
       "noise": {
-        "precision": 0.841,
-        "recall": 0.617,
-        "f1": 0.712
+        "precision": 0.837,
+        "recall": 0.683,
+        "f1": 0.752
       },
       "lighting": {
-        "precision": 0.923,
-        "recall": 0.8,
-        "f1": 0.857
+        "precision": 0.909,
+        "recall": 0.833,
+        "f1": 0.87
       },
       "lowres": {
-        "precision": 0.918,
-        "recall": 0.75,
-        "f1": 0.826
+        "precision": 0.906,
+        "recall": 0.8,
+        "f1": 0.85
       },
       "photo": {
-        "precision": 0.913,
-        "recall": 0.7,
-        "f1": 0.792
+        "precision": 0.92,
+        "recall": 0.767,
+        "f1": 0.836
       }
     },
     "extraction_by_field": {
@@ -700,12 +700,12 @@
         "fn": 0
       },
       "courses": {
-        "precision": 0.9,
-        "recall": 0.429,
-        "f1": 0.581,
-        "tp": 36,
-        "fp": 4,
-        "fn": 48
+        "precision": 0.887,
+        "recall": 0.655,
+        "f1": 0.753,
+        "tp": 55,
+        "fp": 7,
+        "fn": 29
       },
       "currency": {
         "precision": 1.0,
@@ -912,9 +912,9 @@
       },
       "transformer_qa_only": {
         "answerable_questions": 51,
-        "accuracy": 0.608,
-        "answered_rate": 0.745,
-        "precision_when_answered": 0.816,
+        "accuracy": 0.549,
+        "answered_rate": 0.627,
+        "precision_when_answered": 0.875,
         "evidence_available_rate": 1.0,
         "grounding_correct_rate": 1.0,
         "unanswerable_questions": 90,
@@ -922,7 +922,7 @@
         "false_answers_on_unanswerable": 0,
         "false_answer_examples": [],
         "by_method": {
-          "transformer-qa": 38
+          "transformer-qa": 32
         },
         "free_form": {
           "questions": 9,
@@ -936,22 +936,6 @@
               "Cedar & Pine Supplies LLC"
             ],
             "got": "Summit Education Services",
-            "method": "transformer-qa"
-          },
-          {
-            "q": "What is the student's GPA?",
-            "expected": [
-              "3.26"
-            ],
-            "got": "No:  280744\nSchool",
-            "method": "transformer-qa"
-          },
-          {
-            "q": "What is the email address?",
-            "expected": [
-              "haddad93@example.org"
-            ],
-            "got": "ID No.:  EMP-54101",
             "method": "transformer-qa"
           },
           {
@@ -975,7 +959,7 @@
             "expected": [
               "Altus Logistics Inc."
             ],
-            "got": "Nile Bakery Co",
+            "got": "Nile Bakery Co.",
             "method": "transformer-qa"
           }
         ]
@@ -990,50 +974,50 @@
         "retrieval": 0.2,
         "qa": 0.0
       },
-      "dev_answered_correct": 0.56,
-      "dev_abstained_unanswerable": 0.958,
+      "dev_answered_correct": 0.512,
+      "dev_abstained_unanswerable": 0.967,
       "score_distributions": {
-        "answerable_correct_retrieval_mean": 0.378,
-        "answerable_correct_span_score_mean": 0.684,
+        "answerable_correct_retrieval_mean": 0.372,
+        "answerable_correct_span_score_mean": 0.718,
         "unanswerable_retrieval_mean": 0.073,
-        "unanswerable_span_score_mean": 0.359
+        "unanswerable_span_score_mean": 0.383
       }
     },
     "calibration_curve_top": [
       {
-        "retrieval": 0.2,
+        "retrieval": 0.18,
         "qa": 0.0,
-        "answered_correct": 0.56,
-        "abstained_unanswerable": 0.958,
-        "balanced": 0.759
-      },
-      {
-        "retrieval": 0.2,
-        "qa": 0.02,
-        "answered_correct": 0.56,
-        "abstained_unanswerable": 0.958,
-        "balanced": 0.759
-      },
-      {
-        "retrieval": 0.2,
-        "qa": 0.04,
-        "answered_correct": 0.56,
-        "abstained_unanswerable": 0.958,
-        "balanced": 0.759
-      },
-      {
-        "retrieval": 0.2,
-        "qa": 0.06,
-        "answered_correct": 0.56,
-        "abstained_unanswerable": 0.958,
-        "balanced": 0.759
+        "answered_correct": 0.536,
+        "abstained_unanswerable": 0.942,
+        "balanced": 0.739
       },
       {
         "retrieval": 0.18,
+        "qa": 0.02,
+        "answered_correct": 0.536,
+        "abstained_unanswerable": 0.942,
+        "balanced": 0.739
+      },
+      {
+        "retrieval": 0.18,
+        "qa": 0.04,
+        "answered_correct": 0.536,
+        "abstained_unanswerable": 0.942,
+        "balanced": 0.739
+      },
+      {
+        "retrieval": 0.18,
+        "qa": 0.06,
+        "answered_correct": 0.536,
+        "abstained_unanswerable": 0.942,
+        "balanced": 0.739
+      },
+      {
+        "retrieval": 0.2,
         "qa": 0.0,
-        "answered_correct": 0.583,
-        "abstained_unanswerable": 0.925,
-        "balanced": 0.754
+        "answered_correct": 0.512,
+        "abstained_unanswerable": 0.967,
+        "balanced": 0.739
       }
     ],
     "heldout_docs": 18,
@@ -1061,9 +1045,9 @@
     },
     "transformer_qa_only": {
       "answerable_questions": 51,
-      "accuracy": 0.608,
-      "answered_rate": 0.784,
-      "precision_when_answered": 0.775,
+      "accuracy": 0.549,
+      "answered_rate": 0.627,
+      "precision_when_answered": 0.875,
       "evidence_available_rate": 1.0,
       "grounding_correct_rate": 1.0,
       "unanswerable_questions": 90,
@@ -1071,7 +1055,7 @@
       "false_answers_on_unanswerable": 0,
       "false_answer_examples": [],
       "by_method": {
-        "transformer-qa": 40
+        "transformer-qa": 32
       },
       "free_form": {
         "questions": 9,
@@ -1088,22 +1072,6 @@
           "method": "transformer-qa"
         },
         {
-          "q": "What is the student's GPA?",
-          "expected": [
-            "3.26"
-          ],
-          "got": "No:  280744\nSchool",
-          "method": "transformer-qa"
-        },
-        {
-          "q": "What is the email address?",
-          "expected": [
-            "haddad93@example.org"
-          ],
-          "got": "ID No.:  EMP-54101",
-          "method": "transformer-qa"
-        },
-        {
           "q": "Who issued the invoice?",
           "expected": [
             "Harbor Light Trading Co."
@@ -1112,19 +1080,19 @@
           "method": "transformer-qa"
         },
         {
-          "q": "What is the student's GPA?",
-          "expected": [
-            "3.26"
-          ],
-          "got": "No:  858568\nSchool",
-          "method": "transformer-qa"
-        },
-        {
           "q": "What is the email address?",
           "expected": [
             "darwish58@example.org"
           ],
           "got": "EMP-41296",
+          "method": "transformer-qa"
+        },
+        {
+          "q": "Who issued the invoice?",
+          "expected": [
+            "Altus Logistics Inc."
+          ],
+          "got": "Nile Bakery Co.",
           "method": "transformer-qa"
         }
       ]
@@ -1135,5 +1103,5 @@
       "answered": []
     }
   },
-  "runtime_minutes": 3.1
+  "runtime_minutes": 2.6
 }

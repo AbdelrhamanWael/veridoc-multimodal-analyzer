@@ -32,8 +32,12 @@ def ask(body: AskRequest, doc: Document = Depends(get_doc), db: Session = Depend
     ans = answer_question(db, [doc.id], body.question, history,
                           thresholds={"retrieval": rt["retrieval_min_similarity"], "qa": rt["qa_min_score"]})
     meta = {"answerable": ans.answerable, "method": ans.method, "kind": ans.kind, "score": ans.score,
-            "retrieval_score": ans.retrieval_score, "reason": ans.reason, "elapsed_ms": ans.elapsed_ms}
-    bot = ChatMessage(document_id=doc.id, role="assistant", content=ans.answer if ans.answerable and ans.answer else NOT_FOUND_TEXT,
+            "retrieval_score": ans.retrieval_score, "reason": ans.reason, "elapsed_ms": ans.elapsed_ms,
+            "abstain_code": ans.abstain_code, "uses_correction": ans.uses_correction, "clarification": ans.clarification,
+            "score_kind": ans.score_kind if ans.score is not None else None,
+            "needs_clarification": ans.method == "clarification"}
+    shown = ans.answer if (ans.answerable or ans.method == "clarification") and ans.answer else NOT_FOUND_TEXT
+    bot = ChatMessage(document_id=doc.id, role="assistant", content=shown,
                       sources=[e.__dict__ for e in ans.evidence], meta=meta)
     db.add(bot)
     db.commit()

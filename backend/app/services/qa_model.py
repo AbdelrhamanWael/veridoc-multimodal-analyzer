@@ -7,6 +7,7 @@ model has no "no answer" output, so callers must apply thresholds (see answering
 from __future__ import annotations
 
 import logging
+import re
 import threading
 import time
 from dataclasses import dataclass
@@ -16,6 +17,17 @@ import numpy as np
 from app.core.config import get_settings
 
 log = logging.getLogger(__name__)
+
+
+def _trim_end(context: str, c0: int, c1: int) -> int:
+    """Drop trailing , ; : and a sentence-final period (but keep the period of "Co." or "3.5")."""
+    while c1 > c0 and context[c1 - 1] in ",;:":
+        c1 -= 1
+    if c1 - c0 > 1 and context[c1 - 1] == ".":
+        last = re.findall(r"[A-Za-z]+$", context[c0:c1 - 1])
+        if context[c1 - 2].isdigit() or (last and len(last[0]) >= 4 and context[c1 - 2].islower()):
+            c1 -= 1
+    return c1
 
 
 @dataclass
@@ -98,6 +110,14 @@ class QAModel:
             if score <= 0 or not ctx_mask[a] or not ctx_mask[b]:
                 continue
             c0, c1 = int(offsets[i][a][0]), int(offsets[i][b][1])
+            if c1 <= c0:
+                continue
+            # snap to whole words: token offsets can cut "5,494.80" after "5,494"
+            while c0 > 0 and not context[c0 - 1].isspace():
+                c0 -= 1
+            while c1 < len(context) and not context[c1].isspace():
+                c1 += 1
+            c1 = _trim_end(context, c0, c1)
             if c1 <= c0:
                 continue
             if best is None or score > best.score:

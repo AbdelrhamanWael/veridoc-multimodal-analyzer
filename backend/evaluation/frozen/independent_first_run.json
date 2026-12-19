@@ -1,0 +1,773 @@
+{
+ "generated": "2026-12-19T11:39:58",
+ "documents": 11,
+ "per_document": [
+  {
+   "id": "inv_ledger",
+   "category": "invoice",
+   "source": "native",
+   "predicted_type": "invoice",
+   "classification_status": "confident",
+   "ocr_confidence": null,
+   "pages": 2
+  },
+  {
+   "id": "inv_scan",
+   "category": "invoice",
+   "source": "scan",
+   "predicted_type": "invoice",
+   "classification_status": "confident",
+   "ocr_confidence": 43.5,
+   "pages": 1
+  },
+  {
+   "id": "tr_blocks",
+   "category": "academic_transcript",
+   "source": "native",
+   "predicted_type": "academic_transcript",
+   "classification_status": "uncertain",
+   "ocr_confidence": null,
+   "pages": 2
+  },
+  {
+   "id": "tr_scan",
+   "category": "academic_transcript",
+   "source": "scan",
+   "predicted_type": "academic_transcript",
+   "classification_status": "confident",
+   "ocr_confidence": 32.5,
+   "pages": 1
+  },
+  {
+   "id": "cert_prose",
+   "category": "certificate",
+   "source": "native",
+   "predicted_type": "certificate",
+   "classification_status": "confident",
+   "ocr_confidence": null,
+   "pages": 1
+  },
+  {
+   "id": "cert_scan",
+   "category": "certificate",
+   "source": "scan",
+   "predicted_type": "certificate",
+   "classification_status": "confident",
+   "ocr_confidence": 87.1,
+   "pages": 1
+  },
+  {
+   "id": "uni_letter",
+   "category": "university_document",
+   "source": "native",
+   "predicted_type": "university_document",
+   "classification_status": "confident",
+   "ocr_confidence": null,
+   "pages": 1
+  },
+  {
+   "id": "form_scholar",
+   "category": "form",
+   "source": "native",
+   "predicted_type": "form",
+   "classification_status": "confident",
+   "ocr_confidence": null,
+   "pages": 1
+  },
+  {
+   "id": "form_scan",
+   "category": "form",
+   "source": "scan",
+   "predicted_type": "form",
+   "classification_status": "confident",
+   "ocr_confidence": 90.7,
+   "pages": 1
+  },
+  {
+   "id": "biz_mou",
+   "category": "business_document",
+   "source": "native",
+   "predicted_type": "business_document",
+   "classification_status": "confident",
+   "ocr_confidence": null,
+   "pages": 3
+  },
+  {
+   "id": "other_article",
+   "category": "other",
+   "source": "native",
+   "predicted_type": "other",
+   "classification_status": "abstained",
+   "ocr_confidence": null,
+   "pages": 2
+  }
+ ],
+ "classification_summary": {
+  "n": 11,
+  "accuracy": 1.0,
+  "per_class": {
+   "invoice": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "support": 2
+   },
+   "form": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "support": 2
+   },
+   "university_document": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "support": 1
+   },
+   "academic_transcript": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "support": 2
+   },
+   "certificate": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "support": 2
+   },
+   "business_document": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "support": 1
+   },
+   "other": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "support": 1
+   }
+  },
+  "confusion": {},
+  "accuracy_by_source": {
+   "native": 1.0,
+   "scan": 1.0
+  },
+  "uncertain_or_abstained": 2
+ },
+ "extraction_summary": {
+  "overall": {
+   "precision": 0.833,
+   "recall": 0.755,
+   "f1": 0.792,
+   "tp": 40,
+   "fp": 8,
+   "fn": 13
+  },
+  "per_field": {
+   "academic_term": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "tp": 1,
+    "fp": 0,
+    "fn": 0
+   },
+   "buyer_name": {
+    "precision": 0.5,
+    "recall": 0.5,
+    "f1": 0.5,
+    "tp": 1,
+    "fp": 1,
+    "fn": 1
+   },
+   "certificate_number": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "tp": 1,
+    "fp": 0,
+    "fn": 0
+   },
+   "certificate_title": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "tp": 1,
+    "fp": 0,
+    "fn": 0
+   },
+   "courses": {
+    "precision": 1.0,
+    "recall": 0.714,
+    "f1": 0.833,
+    "tp": 5,
+    "fp": 0,
+    "fn": 2
+   },
+   "credit_hours": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "tp": 1,
+    "fp": 0,
+    "fn": 0
+   },
+   "date_of_birth": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "tp": 2,
+    "fp": 0,
+    "fn": 0
+   },
+   "due_date": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "tp": 2,
+    "fp": 0,
+    "fn": 0
+   },
+   "effective_date": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "tp": 1,
+    "fp": 0,
+    "fn": 0
+   },
+   "email": {
+    "precision": 0.5,
+    "recall": 0.5,
+    "f1": 0.5,
+    "tp": 1,
+    "fp": 1,
+    "fn": 1
+   },
+   "expiration_date": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "tp": 0,
+    "fp": 0,
+    "fn": 1
+   },
+   "faculty": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "tp": 2,
+    "fp": 0,
+    "fn": 0
+   },
+   "form_title": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "tp": 1,
+    "fp": 0,
+    "fn": 0
+   },
+   "full_name": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "tp": 2,
+    "fp": 0,
+    "fn": 0
+   },
+   "gpa": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "tp": 3,
+    "fp": 0,
+    "fn": 0
+   },
+   "invoice_date": {
+    "precision": 0.5,
+    "recall": 0.5,
+    "f1": 0.5,
+    "tp": 1,
+    "fp": 1,
+    "fn": 1
+   },
+   "invoice_number": {
+    "precision": 0.5,
+    "recall": 0.5,
+    "f1": 0.5,
+    "tp": 1,
+    "fp": 1,
+    "fn": 1
+   },
+   "issue_date": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "tp": 2,
+    "fp": 0,
+    "fn": 0
+   },
+   "issuing_organization": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "tp": 0,
+    "fp": 1,
+    "fn": 1
+   },
+   "national_id": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "tp": 1,
+    "fp": 0,
+    "fn": 0
+   },
+   "recipient_name": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "tp": 2,
+    "fp": 0,
+    "fn": 0
+   },
+   "reference_number": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "tp": 1,
+    "fp": 0,
+    "fn": 0
+   },
+   "seller_name": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "tp": 1,
+    "fp": 0,
+    "fn": 0
+   },
+   "student_id": {
+    "precision": 1.0,
+    "recall": 0.667,
+    "f1": 0.8,
+    "tp": 2,
+    "fp": 0,
+    "fn": 1
+   },
+   "student_name": {
+    "precision": 0.5,
+    "recall": 0.5,
+    "f1": 0.5,
+    "tp": 1,
+    "fp": 1,
+    "fn": 1
+   },
+   "subtotal": {
+    "precision": 0.5,
+    "recall": 0.5,
+    "f1": 0.5,
+    "tp": 1,
+    "fp": 1,
+    "fn": 1
+   },
+   "tax_amount": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "tp": 0,
+    "fp": 1,
+    "fn": 1
+   },
+   "total_amount": {
+    "precision": 1.0,
+    "recall": 0.5,
+    "f1": 0.667,
+    "tp": 1,
+    "fp": 0,
+    "fn": 1
+   },
+   "university_name": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "tp": 2,
+    "fp": 0,
+    "fn": 0
+   }
+  },
+  "by_source": {
+   "native": {
+    "precision": 0.944,
+    "recall": 0.944,
+    "f1": 0.944,
+    "tp": 34,
+    "fp": 2,
+    "fn": 2
+   },
+   "scan": {
+    "precision": 0.5,
+    "recall": 0.353,
+    "f1": 0.414,
+    "tp": 6,
+    "fp": 6,
+    "fn": 11
+   }
+  },
+  "by_document_type": {
+   "invoice": {
+    "precision": 0.615,
+    "recall": 0.571,
+    "f1": 0.593,
+    "tp": 8,
+    "fp": 5,
+    "fn": 6
+   },
+   "academic_transcript": {
+    "precision": 0.923,
+    "recall": 0.75,
+    "f1": 0.828,
+    "tp": 12,
+    "fp": 1,
+    "fn": 4
+   },
+   "certificate": {
+    "precision": 0.857,
+    "recall": 0.75,
+    "f1": 0.8,
+    "tp": 6,
+    "fp": 1,
+    "fn": 2
+   },
+   "university_document": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "tp": 5,
+    "fp": 0,
+    "fn": 0
+   },
+   "form": {
+    "precision": 0.875,
+    "recall": 0.875,
+    "f1": 0.875,
+    "tp": 7,
+    "fp": 1,
+    "fn": 1
+   },
+   "business_document": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "tp": 2,
+    "fp": 0,
+    "fn": 0
+   },
+   "other": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "tp": 0,
+    "fp": 0,
+    "fn": 0
+   }
+  },
+  "wrong_values": 8,
+  "wrong_values_flagged_for_review": 5,
+  "wrong_examples": [
+   {
+    "doc": "inv_ledger",
+    "field": "tax_amount",
+    "got": "674.80",
+    "want": "674.80 EGP",
+    "state": "extracted",
+    "heuristic_confidence": 0.93
+   },
+   {
+    "doc": "inv_scan",
+    "field": "invoice_number",
+    "got": "INVOICE",
+    "want": "DOS-20417",
+    "state": "low_quality",
+    "heuristic_confidence": 0.26
+   },
+   {
+    "doc": "inv_scan",
+    "field": "invoice_date",
+    "got": "3 December 2026",
+    "want": "3 November 2026",
+    "state": "extracted",
+    "heuristic_confidence": 0.63
+   },
+   {
+    "doc": "inv_scan",
+    "field": "buyer_name",
+    "got": "\u201d a",
+    "want": "Sphinx Printing House",
+    "state": "low_quality",
+    "heuristic_confidence": 0.47
+   },
+   {
+    "doc": "inv_scan",
+    "field": "subtotal",
+    "got": "2",
+    "want": "3,800.00 EGP",
+    "state": "low_quality",
+    "heuristic_confidence": 0.28
+   },
+   {
+    "doc": "tr_scan",
+    "field": "student_name",
+    "got": "Student a oe vant oo oo Student",
+    "want": "Mariam Gaber",
+    "state": "low_quality",
+    "heuristic_confidence": 0.45
+   },
+   {
+    "doc": "cert_prose",
+    "field": "issuing_organization",
+    "got": "ALEXANDRIA INSTITUTE",
+    "want": "Alexandria Institute for Data Science",
+    "state": "extracted",
+    "heuristic_confidence": 0.8
+   },
+   {
+    "doc": "form_scan",
+    "field": "email",
+    "got": "tarek.elsayed@exampie.org",
+    "want": "tarek.elsayed@example.org",
+    "state": "low_quality",
+    "heuristic_confidence": 0.53
+   }
+  ],
+  "missed_examples": [
+   {
+    "doc": "inv_scan",
+    "field": "total_amount",
+    "want": "3,800.00 EGP"
+   },
+   {
+    "doc": "tr_scan",
+    "field": "student_id",
+    "want": "40228816"
+   },
+   {
+    "doc": "cert_scan",
+    "field": "expiration_date",
+    "want": "21 April 2028"
+   }
+  ]
+ },
+ "qa_summary": {
+  "answerable": {
+   "questions": 25,
+   "answered": 21,
+   "coverage": 0.84,
+   "correct": 19,
+   "accuracy": 0.76,
+   "precision_when_answered": 0.905,
+   "citation_correct": 20
+  },
+  "citation_correct_rate_of_answered": 0.952,
+  "citation_has_highlight_boxes_rate": 1.0,
+  "by_source": {
+   "native": {
+    "questions": 20,
+    "answered": 17,
+    "coverage": 0.85,
+    "correct": 16,
+    "accuracy": 0.8,
+    "precision_when_answered": 0.941,
+    "citation_correct": 17
+   },
+   "scan": {
+    "questions": 5,
+    "answered": 4,
+    "coverage": 0.8,
+    "correct": 3,
+    "accuracy": 0.6,
+    "precision_when_answered": 0.75,
+    "citation_correct": 3
+   }
+  },
+  "by_document_type": {
+   "invoice": {
+    "questions": 6,
+    "answered": 5,
+    "coverage": 0.833,
+    "correct": 3,
+    "accuracy": 0.5,
+    "precision_when_answered": 0.6,
+    "citation_correct": 4
+   },
+   "form": {
+    "questions": 3,
+    "answered": 3,
+    "coverage": 1.0,
+    "correct": 3,
+    "accuracy": 1.0,
+    "precision_when_answered": 1.0,
+    "citation_correct": 3
+   },
+   "university_document": {
+    "questions": 2,
+    "answered": 2,
+    "coverage": 1.0,
+    "correct": 2,
+    "accuracy": 1.0,
+    "precision_when_answered": 1.0,
+    "citation_correct": 2
+   },
+   "academic_transcript": {
+    "questions": 4,
+    "answered": 4,
+    "coverage": 1.0,
+    "correct": 4,
+    "accuracy": 1.0,
+    "precision_when_answered": 1.0,
+    "citation_correct": 4
+   },
+   "certificate": {
+    "questions": 4,
+    "answered": 3,
+    "coverage": 0.75,
+    "correct": 3,
+    "accuracy": 0.75,
+    "precision_when_answered": 1.0,
+    "citation_correct": 3
+   },
+   "business_document": {
+    "questions": 4,
+    "answered": 2,
+    "coverage": 0.5,
+    "correct": 2,
+    "accuracy": 0.5,
+    "precision_when_answered": 1.0,
+    "citation_correct": 2
+   },
+   "other": {
+    "questions": 2,
+    "answered": 2,
+    "coverage": 1.0,
+    "correct": 2,
+    "accuracy": 1.0,
+    "precision_when_answered": 1.0,
+    "citation_correct": 2
+   }
+  },
+  "by_wording": {
+   "field-wording": {
+    "questions": 12,
+    "answered": 11,
+    "coverage": 0.917,
+    "correct": 9,
+    "accuracy": 0.75,
+    "precision_when_answered": 0.818,
+    "citation_correct": 10
+   },
+   "free-form": {
+    "questions": 10,
+    "answered": 7,
+    "coverage": 0.7,
+    "correct": 7,
+    "accuracy": 0.7,
+    "precision_when_answered": 1.0,
+    "citation_correct": 7
+   },
+   "paraphrase": {
+    "questions": 3,
+    "answered": 3,
+    "coverage": 1.0,
+    "correct": 3,
+    "accuracy": 1.0,
+    "precision_when_answered": 1.0,
+    "citation_correct": 3
+   }
+  },
+  "by_method": {
+   "transformer-qa": 9,
+   "extracted-field": 12
+  },
+  "unanswerable_and_cross_type": {
+   "questions": 26,
+   "correctly_declined": 23,
+   "false_answers": 3,
+   "false_answer_examples": [
+    {
+     "doc": "tr_blocks",
+     "q": "What is the student's thesis title?",
+     "answer": "Fall Semester 2025\nCode  Course Title  Credits",
+     "method": "transformer-qa"
+    },
+    {
+     "doc": "cert_prose",
+     "q": "Who signed the certificate?",
+     "answer": "Omar Fathy Barakat",
+     "method": "extracted-field"
+    },
+    {
+     "doc": "cert_scan",
+     "q": "What is the certificate number?",
+     "answer": "CERTIFICATE OF ACHIEVEMENT",
+     "method": "extracted-field"
+    }
+   ],
+   "decline_reasons": {
+    "no_related_passage": 16,
+    "unsupported_terms": 6,
+    "type_mismatch": 1
+   }
+  },
+  "ambiguous": {
+   "questions": 2,
+   "asked_for_clarification": 2,
+   "answered_anyway": 0
+  },
+  "declined_answerable": [
+   {
+    "doc": "inv_ledger",
+    "q": "How are payments accepted?",
+    "reason": "unsupported_terms"
+   },
+   {
+    "doc": "cert_scan",
+    "q": "When does it expire?",
+    "reason": "no_related_passage"
+   },
+   {
+    "doc": "biz_mou",
+    "q": "How many instalments is the contract value paid in?",
+    "reason": "type_mismatch"
+   },
+   {
+    "doc": "biz_mou",
+    "q": "How much notice is needed to terminate the agreement?",
+    "reason": "type_mismatch"
+   }
+  ],
+  "wrong_answers": [
+   {
+    "doc": "inv_ledger",
+    "q": "What is the amount payable?",
+    "answer": "5,494",
+    "method": "transformer-qa"
+   },
+   {
+    "doc": "inv_scan",
+    "q": "What is the invoice number?",
+    "answer": "INVOICE",
+    "method": "extracted-field"
+   }
+  ],
+  "thresholds": "application defaults (not tuned on this set)"
+ },
+ "runtime_minutes": 0.5,
+ "notes": [
+  "Synthetic documents written by the same author as the code: independent templates and wording, not independent authorship.",
+  "Sample sizes are small; differences of a few points are noise.",
+  "QA correctness means the expected text is inside the answer; it was not judged by a person."
+ ]
+}

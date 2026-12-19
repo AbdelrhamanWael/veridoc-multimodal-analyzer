@@ -51,7 +51,7 @@ class Document(Base):
 
     uploaded_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, index=True)
     processing_started_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
-    processed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    processed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True, index=True)
     processing_ms: Mapped[int | None] = mapped_column(Integer, nullable=True)
 
     pages: Mapped[list[DocumentPage]] = relationship(
@@ -95,7 +95,11 @@ class ExtractedField(Base):
     value: Mapped[str | None] = mapped_column(Text, nullable=True)
     original_value: Mapped[str | None] = mapped_column(Text, nullable=True)
     items: Mapped[list | None] = mapped_column(JSON, nullable=True)  # structured rows (courses table) / entity lists
-    confidence: Mapped[float | None] = mapped_column(Float, nullable=True)
+    confidence: Mapped[float | None] = mapped_column(Float, nullable=True)  # HEURISTIC (strategy weight x OCR quality), not a probability
+    ocr_quality: Mapped[float | None] = mapped_column(Float, nullable=True)  # mean OCR word confidence 0..1 of the supporting words (1.0 native)
+    # extracted | low_quality | ambiguous | missing | corrected  (derived by the extractor; `corrected` set when a user edits)
+    state: Mapped[str] = mapped_column(String(16), default="extracted", server_default="extracted")
+    alternatives: Mapped[list | None] = mapped_column(JSON, nullable=True)  # other candidate values when state == ambiguous
     source_page: Mapped[int | None] = mapped_column(Integer, nullable=True)
     supporting_text: Mapped[str | None] = mapped_column(Text, nullable=True)
     extraction_method: Mapped[str] = mapped_column(String(40), default="rule")
@@ -130,7 +134,7 @@ class ChatMessage(Base):
     document_id: Mapped[str] = mapped_column(ForeignKey("documents.id", ondelete="CASCADE"), index=True)
     role: Mapped[str] = mapped_column(String(10))  # user | assistant
     content: Mapped[str] = mapped_column(Text)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, index=True)
     sources: Mapped[list | None] = mapped_column(JSON, nullable=True)  # citations
     meta: Mapped[dict | None] = mapped_column(JSON, nullable=True)     # method, scores, abstained, timings
 

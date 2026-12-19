@@ -35,3 +35,9 @@ A Playwright script (`frontend/e2e/journey.mjs`) drives the built application in
 - Concurrent multi-user use (the application is single-user by design).
 - Browsers other than Chromium, and screen readers (labels and roles are present but untested with one).
 - Load and performance beyond the per-page timings reported in the evaluation.
+
+## Evidence, ambiguity and analytics tests
+
+`backend/tests/test_evidence.py` covers: fields found on later pages with their page and boxes; course confidence computed from the course rows (not page one) with per-row page, box and text; OCR quality kept apart from the heuristic confidence and the `low_quality` / `ambiguous` / `missing` states; the transformer fallback searching every page; ambiguous questions asking for clarification; follow-ups that must not pull the previous question into a complete new one; corrections driving field answers and rebuilt summaries (claim by claim) and reverting restoring them; citations containing the answer and pointing at the right page; failed processing leaving no pages, fields or summary; reprocessing replacing every derived result including chat; and analytics scoping (range applies to all charts, failed and unfinished runs excluded from time averages, failures attributed to a stage).
+
+The independent evaluation (`python -m evaluation.run_independent`) is separate from the test suite and writes `docs/evaluation_independent.md`.

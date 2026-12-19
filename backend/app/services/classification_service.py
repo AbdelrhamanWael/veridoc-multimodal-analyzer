@@ -84,9 +84,14 @@ class Classification:
     rule_scores: dict[str, float]
     embed_scores: dict[str, float]
     method: str
+    # confident | uncertain | abstained. HEURISTIC: thresholds are hand-set, not calibrated on independent labelled data.
+    status: str = "confident"
+    margin: float | None = None  # blended-score gap between the best type and the runner-up
 
 
 ABSTAIN_LEVEL = 0.22
+UNCERTAIN_LEVEL = 0.35   # best blended score below this (but above ABSTAIN_LEVEL): the type is a weak guess
+UNCERTAIN_MARGIN = 0.08  # runner-up this close to the best type: the two are hard to tell apart
 _proto_cache: dict[str, np.ndarray] = {}
 
 
@@ -149,10 +154,16 @@ def classify(text: str, *, use_embeddings: bool = True) -> Classification:
     # abstain to "other" when nothing is convincing (weak rule evidence AND embeddings no closer than the generic prototype)
     other_sim = es.get("other", 0.0)
     abstain = top < ABSTAIN_LEVEL or bool(es and es.get(best, 0) < other_sim and rs[best] < 0.35)
+    ranked = sorted(scores.values(), reverse=True)
+    margin = round(ranked[0] - ranked[1], 3) if len(ranked) > 1 else None
     scores["other"] = top + 0.01 if abstain else ABSTAIN_LEVEL
+    status = "confident"
     if abstain:
-        best = "other"
+        best, status = "other", "abstained"
+    elif top < UNCERTAIN_LEVEL or (margin is not None and margin < UNCERTAIN_MARGIN):
+        status = "uncertain"
     # confidence: softmax over the blended scores (temperature 0.1). A relative match score, not a calibrated probability.
     conf = match_shares(scores)[best]
     return Classification(best, conf, {k: round(v, 3) for k, v in scores.items()},
-                          {k: round(v, 3) for k, v in rs.items()}, {k: round(v, 3) for k, v in es.items()}, method)
+                          {k: round(v, 3) for k, v in rs.items()}, {k: round(v, 3) for k, v in es.items()}, method,
+                          status, margin)

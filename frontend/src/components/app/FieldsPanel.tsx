@@ -75,17 +75,19 @@ function SectionHeader({ title, meta, children }: { title: string; meta?: string
 function ConfidenceMark({ field }: { field: Field }) {
   if (field.is_edited) return <span className="t-meta">Corrected by you</span>
   const m = CONFIDENCE_META[field.confidence_level]
-  const low = field.confidence_level === 'low'
+  const low = field.confidence_level === 'low' || field.state === 'low_quality'
+  const ambiguous = field.state === 'ambiguous'
   return (
     <Tooltip>
       <TooltipTrigger asChild>
         <span className={cn('inline-flex cursor-help items-center gap-1.5 text-[11px]', low ? 'font-medium text-[var(--status-warning-text,var(--foreground))]' : 'text-muted-foreground')}>
           {low ? <TriangleAlert className="size-3 text-[var(--status-warning)]" /> : <span className={cn('size-1.5 rounded-full', m.dot)} />}
-          <span>{low ? 'Check this value' : m.label}</span>
+          <span>{ambiguous ? 'Several candidates' : low ? 'Check this value' : m.label}</span>
           {field.confidence !== null && <span className="t-num">{Math.round(field.confidence * 100)}%</span>}
+          {field.ocr_quality !== null && field.ocr_quality !== undefined && field.ocr_quality < 1 && <span className="t-meta">OCR {Math.round(field.ocr_quality * 100)}%</span>}
         </span>
       </TooltipTrigger>
-      <TooltipContent className="max-w-[260px]">A heuristic score: how reliable the matching strategy is, scaled by OCR quality. It is not a calibrated probability, and a wrong value can still score high.</TooltipContent>
+      <TooltipContent className="max-w-[260px]">A heuristic score: how reliable the matching strategy is, scaled by OCR quality. It is not a calibrated probability, and a wrong value can still score high. OCR is the recognition quality of the supporting words only.{ambiguous && field.alternatives?.length ? ` Other candidates in the document: ${field.alternatives.join('; ')}.` : ''}</TooltipContent>
     </Tooltip>
   )
 }
@@ -99,7 +101,7 @@ function FieldRow({ field, docId, pages }: { field: Field; docId: string; pages:
   const active = highlight?.id === hid
   const boxes = fieldBoxes(field)
   const missing = field.value === null || field.value === ''
-  const low = !missing && !field.is_edited && field.confidence_level === 'low'
+  const low = !missing && !field.is_edited && (field.confidence_level === 'low' || field.state === 'low_quality' || field.state === 'ambiguous')
   const revert = useMutation({
     mutationFn: () => api.fields.revert(docId, field.id),
     onSuccess: (f) => {
@@ -195,7 +197,7 @@ function Overview({ doc }: { doc: DocDetail }) {
         <TypeBadge type={doc.document_type} />
         {doc.classification_confidence !== null && (
           <Tooltip>
-            <TooltipTrigger asChild><span className="t-meta cursor-help underline decoration-dotted underline-offset-2">Match {percent(doc.classification_confidence)}</span></TooltipTrigger>
+            <TooltipTrigger asChild><span className="t-meta cursor-help underline decoration-dotted underline-offset-2">{doc.classification_detail?.status === 'uncertain' ? 'Uncertain: match ' : doc.classification_detail?.status === 'abstained' ? 'No type matched: match ' : 'Match '}{percent(doc.classification_confidence)}</span></TooltipTrigger>
             <TooltipContent className="max-w-[280px]">Relative match among the document types (softmax over rule and embedding-similarity scores). It is not a calibrated probability.</TooltipContent>
           </Tooltip>
         )}

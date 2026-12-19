@@ -51,8 +51,9 @@ Rules plus embeddings are used instead of a trained classifier because no labell
 ## Measured results (synthetic documents only)
 
 - 92 backend tests pass; the 17-step browser journey passes with no console errors.
-- Classification accuracy 1.000 and extraction F1 1.000 on synthetic native-text PDFs (a held-out layout first scored F1 0.937 before fixes).
-- Degraded scans (48 pages): character error 0.0485, word error 0.1727; extraction after OCR P 0.922 / R 0.758 / F1 0.832.
+- Classification accuracy 1.000 and extraction F1 1.000 on the synthetic native-text regression set. This set shares an author with the rules, so it is a regression check, not an independent measurement (a third layout first scored F1 0.937 before fixes).
+- Degraded scans (48 pages): character error 0.0485, word error 0.1727; extraction after OCR P 0.918 / R 0.811 / F1 0.861 (was 0.922 / 0.758 / 0.832 before the damaged-course-row recovery; that fix was developed on the same scans, so it is partly in-sample).
+- Independent set (11 documents, separate templates and wording, run once at shipped thresholds): classification 1.00, extraction F1 0.792 (native 0.944, scans 0.414), answerable questions coverage 0.84 / accuracy 0.76, 3 false answers on 26 absent-field or cross-type questions. Fixes made after that run lifted accuracy to 0.84 and cut false answers to 2, but those later numbers are no longer independent. See `docs/evaluation_independent.md`.
 - QA: 51 of 51 answerable questions correct, 0 false answers on 90 unanswerable ones.
 
 These describe the project's synthetic layouts, not real-world documents. See `docs/evaluation.md`.

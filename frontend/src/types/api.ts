@@ -63,6 +63,9 @@ export interface ClassificationDetail {
   evidence?: string[]
   /** each type's share of the match (softmax over the blended scores): a relative score, not a probability */
   shares?: Record<string, number>
+  /** confident | uncertain (weak or close call) | abstained (no type convincing). Heuristic thresholds. */
+  status?: 'confident' | 'uncertain' | 'abstained'
+  margin?: number | null
   [k: string]: unknown
 }
 
@@ -129,6 +132,8 @@ export interface TableItem {
   [k: string]: unknown
 }
 
+export type FieldState = 'extracted' | 'low_quality' | 'ambiguous' | 'missing' | 'corrected'
+
 export interface Field {
   id: number
   name: string
@@ -139,6 +144,13 @@ export interface Field {
   items: TableItem[] | null
   confidence: number | null
   confidence_level: ConfidenceLevel
+  /** always 'heuristic': strategy weight x OCR quality, not a calibrated probability */
+  confidence_kind: 'heuristic'
+  /** mean OCR word confidence (0..1) of the supporting words; kept apart from `confidence` */
+  ocr_quality: number | null
+  state: FieldState
+  /** other candidate values when state is 'ambiguous' */
+  alternatives: string[] | null
   source_page: number | null
   supporting_text: string | null
   extraction_method: string
@@ -158,6 +170,14 @@ export interface Evidence {
   span: [number, number] | null
   field_name: string | null
   primary: boolean
+  field_label?: string | null
+  /** the summary claim this evidence supports */
+  claim?: string | null
+  /** field evidence: the value shown is a user correction; `original_value` is what the document says */
+  corrected?: boolean
+  original_value?: string | null
+  ocr_quality?: number | null
+  extraction_method?: string | null
 }
 
 export interface AnswerMeta {
@@ -168,6 +188,12 @@ export interface AnswerMeta {
   retrieval_score: number | null
   reason: string | null
   elapsed_ms: number
+  abstain_code?: string | null
+  uses_correction?: boolean
+  clarification?: string[] | null
+  needs_clarification?: boolean
+  /** 'model_span_score': the QA model's own score, not a probability that the answer is right */
+  score_kind?: string | null
 }
 
 export interface ChatMessage {
@@ -243,21 +269,57 @@ export interface Overview {
   avg_processing_ms: number | null
   success_rate: number | null
   pages_total: number
+  /** size of the ORIGINAL uploaded files (alias of upload_bytes) */
   storage_bytes: number
+  upload_bytes: number
 }
 
+export interface AnalyticsRange {
+  days: number
+  start: string
+  end: string
+  basis: 'uploaded_at'
+}
+
+export interface EvalSummary {
+  kind: string
+  generated: string | null
+  qa?: Record<string, number | null> | null
+  extraction?: Record<string, unknown> | null
+  classification?: Record<string, unknown> | null
+  documents?: number | null
+}
+
+/** Every chart except `lifetime` follows `range` (documents by upload time, questions by the time asked). */
 export interface Analytics {
+  range: AnalyticsRange
+  definitions: Record<string, string>
   totals: Overview
+  lifetime: Overview
   uploads_over_time: { date: string; uploads: number }[]
   type_distribution: { type: string; count: number }[]
   processed_by_category: { type: string; processed: number; total: number }[]
   success_vs_failure: { name: string; value: number }[]
   stage_durations: { stage: string; avg_ms: number }[]
   ocr_confidence_distribution: { range: string; documents: number }[]
+  processing_time_distribution: { range: string; documents: number }[]
+  processing_time_range_ms: { min: number | null; max: number | null }
   processing_performance: { name: string; seconds: number; source: string }[]
+  failures_by_stage: { stage: string; count: number }[]
+  extraction_by_type: { type: string; documents: number; fields: number; found: number; coverage: number | null; low_quality: number; ambiguous: number; corrected: number }[]
+  field_states: { state: string; count: number }[]
   field_confidence: { level: string; count: number }[]
   page_sources: { name: string; value: number }[]
-  assistant: { answered: number; abstained: number; by_method: { method: string; count: number }[] }
+  assistant: {
+    questions: number
+    answered: number
+    abstained: number
+    clarifications: number
+    uses_correction: number
+    by_method: { method: string; count: number }[]
+    by_abstain_code: { code: string; count: number }[]
+  }
+  evaluation: { available: boolean; regression?: EvalSummary; independent?: EvalSummary }
 }
 
 export interface ApiErrorBody {

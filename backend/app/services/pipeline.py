@@ -16,7 +16,7 @@ from sqlalchemy.orm.exc import ObjectDeletedError, StaleDataError
 from app.core.config import get_settings
 from app.core.exceptions import AppError, ProcessingError
 from app.database.database import SessionLocal
-from app.models import Document, DocumentChunk, DocumentPage, ExtractedField, utcnow
+from app.models import ChatMessage, Document, DocumentChunk, DocumentPage, ExtractedField, utcnow
 from app.services import document_service as ds
 from app.services import ocr_pipeline as op
 from app.services import pdf_service, retrieval_service
@@ -63,14 +63,18 @@ def _done(doc: Document, stage: str, t0: float) -> None:
 
 
 def clear_derived(db: Session, doc: Document) -> None:
-    """Remove everything derived from the file (used before (re)processing)."""
+    """Remove everything derived from the file: pages, fields (including user corrections), chunks, vector index, rendered
+    images, summary, classification and the chat (its citations point at pages/fields that no longer exist). Used before
+    (re)processing and after a failure, so a document is never left with a mix of old and new or partial results."""
     db.query(DocumentPage).filter_by(document_id=doc.id).delete()
     db.query(ExtractedField).filter_by(document_id=doc.id).delete()
     db.query(DocumentChunk).filter_by(document_id=doc.id).delete()
-    db.expire(doc, ["pages", "fields", "chunks"])
+    db.query(ChatMessage).filter_by(document_id=doc.id).delete()
+    db.expire(doc, ["pages", "fields", "chunks", "messages"])
     ds.remove_artifacts(doc.id, keep_upload=True)
     doc.document_type = doc.classification_confidence = doc.classification_detail = None
     doc.summary = doc.keywords = doc.text_source = doc.ocr_confidence = None
+    doc.page_count = 0
     doc.stage_timings = {}
     doc.error_message = None
     db.commit()
@@ -103,6 +107,9 @@ def _fail(db: Session, doc_id: str, message: str) -> None:
     if doc is None:
         ds.remove_artifacts(doc_id, keep_upload=False)
         return
+    stage = doc.processing_stage  # the stage that was running: kept so the failure can be attributed to it
+    clear_derived(db, doc)        # earlier stages were committed one by one: drop them so nothing partial looks complete
+    doc.processing_stage = stage
     doc.status = "failed"
     doc.error_message = message[:500]
     doc.processed_at = utcnow()
@@ -180,7 +187,7 @@ def _run(db: Session, doc: Document, s) -> None:  # noqa: ANN001
     cls = classify(full_text)
     doc.document_type, doc.classification_confidence = cls.category, cls.confidence
     doc.classification_detail = {"scores": cls.scores, "rule_scores": cls.rule_scores, "embedding_scores": cls.embed_scores,
-                                 "method": cls.method}
+                                 "method": cls.method, "status": cls.status, "margin": cls.margin, "confidence_kind": "heuristic"}
     _done(doc, "classification", t0)
     db.commit()
 
@@ -191,17 +198,18 @@ def _run(db: Session, doc: Document, s) -> None:  # noqa: ANN001
     heads, kws = sections_and_keywords(layouts)
     if heads:
         fields.append(FieldResult("sections", "Document sections", "; ".join(heads), 0.7, 1, None, "layout-heuristic", [], "entity",
-                                  [{"value": h, "page": None} for h in heads]))
+                                  [{"value": h, "page": None} for h in heads], state="extracted"))
     if kws:
         fields.append(FieldResult("main_topics", "Main topics", "; ".join(kws), 0.6, None, None, "keyword-frequency", [], "entity",
-                                  [{"value": k, "page": None} for k in kws]))
+                                  [{"value": k, "page": None} for k in kws], state="extracted"))
     summary, summary_method = summarize(cls.category, fields, layouts)
     doc.summary, doc.keywords = summary, kws
     doc.classification_detail = {**doc.classification_detail, "summary_method": summary_method}
     for pos, f in enumerate(fields):
         db.add(ExtractedField(document_id=doc.id, name=f.name, label=f.label, group=f.group, value=f.value, original_value=f.value,
                               items=f.items, confidence=f.confidence, source_page=f.page, supporting_text=f.supporting,
-                              extraction_method=f.method, boxes=f.boxes, position=pos))
+                              extraction_method=f.method, boxes=f.boxes, position=pos,
+                              ocr_quality=f.ocr_quality, state=f.state if f.value else "missing", alternatives=f.alternatives))
     _done(doc, "extraction", t0)
     db.commit()
 

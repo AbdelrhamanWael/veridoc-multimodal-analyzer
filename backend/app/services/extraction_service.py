@@ -8,6 +8,10 @@ Confidence is a documented HEURISTIC, not a calibrated probability:
 where strategy_weight reflects how the value was found (label on the same line/cell > right-hand cell > cell
 below > header heuristics > fallback patterns) and ocr_factor is the mean OCR word confidence of the value words
 (1.0 for native PDF text). Transformer-QA fallbacks use 0.8 * the model's own span probability.
+
+OCR quality is kept separate from that heuristic: `ocr_quality` is only the mean OCR word confidence (0..1) of the words that
+support the value. `state` says what kind of result this is: extracted | low_quality | ambiguous | missing.
+Table and list confidence is computed from the rows/words that actually support the value, never from another page.
 """
 from __future__ import annotations
 
@@ -57,6 +61,23 @@ class FieldResult:
     boxes: list[dict] = field(default_factory=list)
     group: str = "core"
     items: list | None = None
+    ocr_quality: float | None = None
+    state: str = "missing"
+    alternatives: list | None = None
+
+
+LOW_OCR = 0.60      # supporting words read worse than this -> state "low_quality"
+LOW_CONF = 0.50     # heuristic confidence below this -> state "low_quality"
+
+
+def _state(value: str | None, conf: float | None, ocr: float | None, alts: list | None) -> str:
+    if not value:
+        return "missing"
+    if alts:
+        return "ambiguous"
+    if (ocr is not None and ocr < LOW_OCR) or (conf is not None and conf < LOW_CONF):
+        return "low_quality"
+    return "extracted"
 
 
 @dataclass
@@ -69,6 +90,7 @@ class Hit:
     weight: float
     support: str
     rank: int = 0
+    alts: list[str] = field(default_factory=list)  # other distinct values found by the same label rank (ambiguity)
 
 
 class Ctx:
@@ -177,7 +199,15 @@ class Ctx:
                                 h.rank = rank
                                 hits.append(h)
             if hits:
-                return hits[-1] if pick == "last" else hits[0]
+                chosen = hits[-1] if pick == "last" else hits[0]
+                if pick != "last":
+                    norm = lambda v: re.sub(r"\s+", " ", v).strip().lower()  # noqa: E731
+                    seen = {norm(chosen.value)}
+                    for h in hits:
+                        if norm(h.value) not in seen:
+                            seen.add(norm(h.value))
+                            chosen.alts.append(h.value)
+                return chosen
         return None
 
     def phrase(self, pattern: str, *, flags: int = re.I, max_line: int | None = None) -> Hit | None:
@@ -217,10 +247,11 @@ class Ctx:
 def _result(name: str, label: str, hit: Hit | None, *, group: str = "core", weight: float | None = None,
             method: str | None = None, post=None) -> FieldResult:  # noqa: ANN001
     if hit is None or is_placeholder(hit.value) or hit.value.strip().lower() in GENERIC_VALUES:  # report "not found", never guess
-        return FieldResult(name, label, group=group)
+        return FieldResult(name, label, group=group, state="missing")
     value = post(hit.value) if post else hit.value
     ocr = sum(w.conf for w in hit.words) / max(len(hit.words), 1) / 100.0
     conf = round((weight if weight is not None else hit.weight) * max(0.3, min(1.0, ocr)), 2)
+    alts = [a for a in hit.alts if a and not is_placeholder(a)][:4] or None
     boxes = [union([w.box for w in hit.words])] if hit.words else []
     # one box per line the value spans
     by_line: dict[int, list[Box]] = {}
@@ -228,7 +259,8 @@ def _result(name: str, label: str, hit: Hit | None, *, group: str = "core", weig
         by_line.setdefault(w.line, []).append(w.box)
     boxes = [union(b) for _, b in sorted(by_line.items())] or boxes
     return FieldResult(name, label, value, conf, hit.page, hit.support, method or f"label-{hit.strategy}",
-                       boxes_to_json(boxes, hit.page), group)
+                       boxes_to_json(boxes, hit.page), group, ocr_quality=round(max(0.0, min(1.0, ocr)), 2),
+                       state=_state(value, conf, ocr, alts), alternatives=alts)
 
 
 # ----------------------------------------------------------------------------- field specs
@@ -298,7 +330,8 @@ def extract_invoice(ctx: Ctx) -> list[FieldResult]:
             code, explicit = detect_currency(f.value)
             if code:
                 cur_hit = FieldResult("currency", "Currency", code, round(0.95 if explicit else 0.70, 2), f.page,
-                                      f.supporting, "currency-code" if explicit else "currency-symbol", f.boxes)
+                                      f.supporting, "currency-code" if explicit else "currency-symbol", f.boxes,
+                                      ocr_quality=f.ocr_quality, state="extracted")
                 break
     r.append(cur_hit or FieldResult("currency", "Currency"))
     return r
@@ -310,6 +343,10 @@ _FACULTY = (r"(?P<v>\b(?i:Faculty|School|College|Department)\s+(?i:of)\s+(?-i:[A
 _UNIV = (r"(?P<v>(?-i:(?:[A-Z][\w&'-]*\s+){0,4})(?i:University|Institute of Technology|Institute|College|Academy)"
          r"(?:\s+(?i:of)\s+(?-i:[A-Z][\w-]*))?)")
 ROW1 = re.compile(r"^(?P<code>[A-Za-z]{2,5}\s?-?\d{2,4}[A-Za-z]?)\s+(?P<title>.+?)\s+(?P<credits>\d(?:\.\d)?)\s+(?P<grade>[A-F][+\-]?|P|NP|W|I|S|U)(?:\s+(?P<points>\d(?:\.\d+)?))?\s*$")
+# OCR fallback: code, title and credits were read but the grade is damaged ("A:", "Cc", "B."). The grade is kept only when the
+# damaged token still is exactly a grade after stripping stray punctuation; otherwise it is left empty and flagged, never guessed.
+ROW3 = re.compile(r"^(?P<code>[A-Za-z]{2,5}\s?-?\d{2,4}[A-Za-z]?)\s+(?P<title>[A-Za-z][A-Za-z &/,'.-]{3,60}?)\s+(?P<credits>\d(?:\.\d)?)(?:\s+(?P<junk>\S{1,3}(?:\s\S{1,2})?))?\s*$")
+GRADE_OK = re.compile(r"^(?:[A-F][+\-]?|P|NP|W|I|S|U)$")
 ROW2 = re.compile(r"^(?P<title>[A-Za-z][A-Za-z &/,'-]{3,60}?)\s+(?P<credits>\d(?:\.\d)?)\s+(?P<grade>[A-F][+\-]?)\s*$")
 
 
@@ -319,28 +356,42 @@ def extract_courses(ctx: Ctx) -> FieldResult:
     for lay in ctx.layouts:
         for line in lay.lines:
             flat = re.sub(r"\s+", " ", line.text).strip()
+            flat = re.sub(r"^[^A-Za-z0-9]+|[\s|]+$", "", flat)  # stray rule marks / OCR debris at the line ends
             tm = term_rx.fullmatch(flat) or (term_rx.match(flat) if len(flat.split()) <= 4 else None)
             if tm:
                 term = tm.group(0)
                 continue
             m = ROW1.match(flat) or ROW2.match(flat)
+            damaged = False
+            if not m and lay.source == "ocr":
+                m = ROW3.match(flat)
+                damaged = m is not None
             if m and not re.match(r"^(code|course|subject)\b", flat, re.I):
                 d = {k: v for k, v in m.groupdict().items() if v}
+                if damaged:
+                    junk = re.sub(r"[\s|:;.,'`~]+", "", d.pop("junk", "") or "")
+                    d["grade"] = junk if GRADE_OK.match(junk) else None
+                    d["grade_uncertain"] = d["grade"] is None
                 d["code"] = d["code"].upper() if d.get("code") else None  # OCR often confuses letter case in codes
                 d["term"] = term
                 d["page"] = lay.page_number
                 d["box"] = [round(v, 5) for v in line.box]
+                d["text"] = flat                                   # the exact row text that supports this item
+                d["ocr_quality"] = round(max(0.0, min(1.0, line.conf / 100.0)), 2)  # OCR quality of THIS row only
                 items.append(d)
                 boxes.append(line.box)
                 page = page or lay.page_number
     if not items:
         return FieldResult("courses", "Courses", group="table")
     first = items[0]["page"]
-    value = "; ".join(f"{i['title']} ({i['grade']})" for i in items)
-    conf = round(0.90 * max(0.3, min(1.0, sum(l.conf for l in ctx.layouts[0].lines) / max(len(ctx.layouts[0].lines), 1) / 100)), 2)
+    value = "; ".join(f"{i['title']} ({i.get('grade') or 'grade unreadable'})" for i in items)
+    # confidence comes from the rows that were actually read as courses (their own OCR quality), never from page one's average
+    row_q = sum(i["ocr_quality"] for i in items) / len(items)
+    conf = round(0.90 * max(0.3, min(1.0, row_q)), 2)
     box_json = [b for it in items for b in boxes_to_json([tuple(it["box"])], it["page"])]
     return FieldResult("courses", "Courses", value, conf, first, "; ".join(f"{i['code'] or ''} {i['title']}".strip() for i in items[:3]) + " ...",
-                       "table-rows", box_json, "table", items)
+                       "table-rows", box_json, "table", items, ocr_quality=round(row_q, 2),
+                       state=_state(value, conf, row_q, None))
 
 
 def extract_university(ctx: Ctx, category: str) -> list[FieldResult]:
@@ -491,7 +542,8 @@ def _entity(name: str, label: str, hits: list[Hit], limit: int = 25) -> FieldRes
     ocr = [w.conf for h in hits[: len(items)] for w in h.words]
     conf = round(0.80 * max(0.3, min(1.0, (sum(ocr) / max(len(ocr), 1)) / 100.0)), 2)
     return FieldResult(name, label, "; ".join(i["value"] for i in items), conf, items[0]["page"],
-                       hits[0].support, "pattern-match", boxes, "entity", items)
+                       hits[0].support, "pattern-match", boxes, "entity", items,
+                       ocr_quality=round(max(0.0, min(1.0, sum(ocr) / max(len(ocr), 1) / 100.0)), 2), state="extracted")
 
 
 def extract_entities(ctx: Ctx, layouts: list[PageLayout], category: str) -> list[FieldResult]:
@@ -558,18 +610,31 @@ def extract_fields(category: str, layouts: list[PageLayout], *, qa=None) -> list
     fields = [f for f in fields]
     # transformer-QA fallback for missing name-like core fields (transparent method label, low weight)
     if qa is not None:
-        text = "\n".join(l.text for l in layouts[0].lines[:40])
+        # every page is searched (first 40 lines of each); the best-scoring span over all pages wins
         for f in fields:
             if f.value is None and f.name in QA_FALLBACK:
-                try:
-                    span = qa.answer(QA_FALLBACK[f.name], text)
-                except Exception as exc:  # model unavailable: leave the field empty rather than guess
-                    log.warning("QA fallback unavailable: %s", type(exc).__name__)
-                    break
-                if span and span.score >= QA_FALLBACK_MIN_SCORE and 1 <= len(span.text.split()) <= 8:
-                    boxes = locate_in(layouts[0].words, span.text)
+                best = None
+                for lay in layouts:
+                    text = "\n".join(l.text for l in lay.lines[:40])
+                    if not text.strip():
+                        continue
+                    try:
+                        span = qa.answer(QA_FALLBACK[f.name], text)
+                    except Exception as exc:  # model unavailable: leave the field empty rather than guess
+                        log.warning("QA fallback unavailable: %s", type(exc).__name__)
+                        return fields + extract_entities(ctx, layouts, category)
+                    if span and span.score >= QA_FALLBACK_MIN_SCORE and 1 <= len(span.text.split()) <= 8 \
+                            and (best is None or span.score > best[0].score):
+                        best = (span, lay)
+                if best:
+                    span, lay = best
+                    found = locate_in(lay.words, span.text)
+                    q = [w.conf for w in lay.words for b in found
+                         if b[0] - 1e-6 <= (w.box[0] + w.box[2]) / 2 <= b[2] + 1e-6 and b[1] - 1e-6 <= (w.box[1] + w.box[3]) / 2 <= b[3] + 1e-6]
                     f.value, f.confidence = clean_value(span.text), round(0.8 * span.score, 2)
-                    f.page, f.supporting, f.method = 1, span.text, "transformer-qa"
-                    f.boxes = boxes_to_json(boxes, 1)
+                    f.page, f.supporting, f.method = lay.page_number, span.text, "transformer-qa"
+                    f.boxes = boxes_to_json(found, lay.page_number)
+                    f.ocr_quality = round(max(0.0, min(1.0, sum(q) / len(q) / 100.0)), 2) if q else None  # unknown if span not located
+                    f.state = _state(f.value, f.confidence, f.ocr_quality, None)
     fields += extract_entities(ctx, layouts, category)
     return fields

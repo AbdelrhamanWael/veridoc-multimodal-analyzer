@@ -96,7 +96,7 @@ export default function Overview() {
             <ChartCard className="lg:col-span-3" title="Uploads" description="Documents added per day, last 14 days" table={{ columns: ['Date', 'Uploads'], rows: (an.data?.uploads_over_time ?? []).map((p) => [p.date, p.uploads]) }}>
               {an.isLoading ? <Skeleton className="h-[220px]" /> : <TimeSeries data={an.data?.uploads_over_time ?? []} />}
             </ChartCard>
-            <ChartCard className="lg:col-span-2" title="Document types" description="Classified by rules plus embedding similarity" table={{ columns: ['Type', 'Documents'], rows: types.map((t) => [t.name, t.value]) }}>
+            <ChartCard className="lg:col-span-2" title="Document types" description="Uploaded in the last 14 days, classified by rules plus embedding similarity" table={{ columns: ['Type', 'Documents'], rows: types.map((t) => [t.name, t.value]) }}>
               {an.isLoading ? <Skeleton className="h-[220px]" /> : types.length === 0 ? <p className="t-meta py-16 text-center">No classified documents yet</p> : <HBars data={types} nameKey="name" valueKey="value" color="var(--chart-1)" />}
             </ChartCard>
           </Stagger>

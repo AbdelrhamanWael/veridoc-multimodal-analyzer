@@ -108,6 +108,10 @@ class FieldOut(ORM):
     items: list | None
     confidence: float | None
     confidence_level: Literal["high", "medium", "low", "none"] = "none"
+    confidence_kind: Literal["heuristic"] = "heuristic"  # strategy weight x OCR quality; NOT a calibrated probability
+    ocr_quality: float | None = None                     # mean OCR word confidence 0..1 of the supporting words
+    state: Literal["extracted", "low_quality", "ambiguous", "missing", "corrected"] = "extracted"
+    alternatives: list | None = None                     # other candidate values (state == ambiguous)
     source_page: int | None
     supporting_text: str | None
     extraction_method: str

@@ -21,7 +21,7 @@ app_settings (independent key/value)
 | mime_type, file_size, page_count | | |
 | document_type | string(40), indexed | invoice, form, university_document, academic_transcript, certificate, business_document, other |
 | classification_confidence | float | relative match score (softmax), not calibrated |
-| classification_detail | JSON | method, blended/rule/embedding scores, matched evidence |
+| classification_detail | JSON | method, blended/rule/embedding scores, matched evidence, `status` (`confident`, `uncertain`: weak score or a runner-up within 0.08, `abstained`: no type convincing, so `other`), `margin`, `confidence_kind: heuristic` |
 | summary, keywords | text, JSON | grounded summary and top terms |
 | text_source | string(10) | native, ocr or mixed |
 | ocr_confidence | float | mean word confidence 0-100 (OCR pages only) |
@@ -29,7 +29,7 @@ app_settings (independent key/value)
 | processing_stage | string(16) | queued, preprocessing, ocr, classification, extraction, indexing, done |
 | stage_timings | JSON | stage -> milliseconds |
 | error_message, attempts | | readable failure reason; processing attempts (max 3 on restart recovery) |
-| uploaded_at (indexed), processing_started_at, processed_at, processing_ms | | UTC |
+| uploaded_at (indexed), processing_started_at, processed_at (indexed), processing_ms | | UTC. `processing_ms` is only meaningful for completed runs; analytics averages ignore the rest |
 
 ## document_pages (unique document_id + page_number)
 
@@ -50,7 +50,10 @@ app_settings (independent key/value)
 | group | core (the document type's fields), entity (dates, amounts, emails, organisations, sections, topics) or table (course rows) |
 | value, original_value | current value (possibly user-corrected) and the extracted value |
 | items | JSON: rows of a table field or the members of an entity list |
-| confidence | float or null: strategy weight times OCR quality. A labelled heuristic |
+| confidence | float or null: strategy weight times OCR quality. A labelled **heuristic**, not a probability |
+| ocr_quality | float 0..1 or null: mean OCR word confidence of the words that support the value (1.0 for native text; for table fields the mean over the course rows) |
+| state | `extracted`, `low_quality` (supporting words read poorly or heuristic confidence < 0.5), `ambiguous` (the same label found different values; see `alternatives`), `missing`, `corrected` (edited by the user) |
+| alternatives | JSON list of other candidate values when `state` is `ambiguous` |
 | source_page, supporting_text | evidence |
 | extraction_method | how the value was found: `label-same`, `label-right`, `label-below` (value next to a label), `header-*` and `*-pattern` (header position or phrase pattern), `table-rows`, `layout-prominent`, `transformer-qa` (QA fallback), `not-found` |
 | boxes | JSON list of `{page, x0, y0, x1, y1}` normalised boxes |
@@ -64,7 +67,7 @@ A value that is not in the document is stored as `null` with method `not-found`;
 
 ## chat_messages
 
-`document_id`, `role` (user or assistant), `content`, `created_at`, `sources` (JSON list of evidence: document, page, text, boxes, answer span, field name, retrieval score) and `meta` (JSON: answerable, method, kind, span score, retrieval score, reason, elapsed ms). Conversation context is per document.
+`document_id`, `role` (user or assistant), `content`, `created_at`, `sources` (JSON list of evidence: document, page, text, boxes, answer span, field name, retrieval score) and `meta` (JSON: answerable, method, kind, span score and `score_kind`, retrieval score, reason, `abstain_code`, `uses_correction`, `needs_clarification`, `clarification`, elapsed ms). `created_at` is indexed (analytics range). Conversation context is per document and is deleted when the document is reprocessed.
 
 ## app_settings
 
