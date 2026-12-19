@@ -1,0 +1,108 @@
+{
+  "results": [
+    {
+      "name": "empty overview renders",
+      "ok": true,
+      "ms": 375,
+      "detail": ""
+    },
+    {
+      "name": "upload three documents with real progress and stages",
+      "ok": true,
+      "ms": 3667,
+      "detail": "stage states seen: active, pending, skipped, done; progressbar seen: true"
+    },
+    {
+      "name": "upload validation rejects a bad file type",
+      "ok": true,
+      "ms": 43,
+      "detail": ""
+    },
+    {
+      "name": "documents list shows cards, search and table view",
+      "ok": true,
+      "ms": 726,
+      "detail": ""
+    },
+    {
+      "name": "workspace: fields render and clicking a field highlights it on the page",
+      "ok": true,
+      "ms": 1017,
+      "detail": "total_amount value: $1,771.55"
+    },
+    {
+      "name": "text tab shows recognized lines and a line click highlights its box",
+      "ok": true,
+      "ms": 219,
+      "detail": "15 lines"
+    },
+    {
+      "name": "OCR boxes toggle draws word boxes",
+      "ok": true,
+      "ms": 878,
+      "detail": "89 word boxes"
+    },
+    {
+      "name": "edit a field persists after reload and can be restored",
+      "ok": true,
+      "ms": 1095,
+      "detail": "original was INV-2026-9737"
+    },
+    {
+      "name": "assistant: answered question has evidence and a citation jumps to the page highlight",
+      "ok": true,
+      "ms": 181,
+      "detail": "$1,771.55"
+    },
+    {
+      "name": "assistant: unanswerable question abstains and shows no fabricated answer",
+      "ok": true,
+      "ms": 203,
+      "detail": ""
+    },
+    {
+      "name": "assistant page: pick a document, ask, ask and receive an answer message",
+      "ok": true,
+      "ms": 501,
+      "detail": ""
+    },
+    {
+      "name": "analytics and settings render with real data",
+      "ok": true,
+      "ms": 2965,
+      "detail": ""
+    },
+    {
+      "name": "settings: change processing option persists",
+      "ok": true,
+      "ms": 122,
+      "detail": ""
+    },
+    {
+      "name": "dark theme: overview, documents, workspace",
+      "ok": true,
+      "ms": 37027,
+      "detail": ""
+    },
+    {
+      "name": "mobile 390px: both themes, no horizontal overflow, tabs in workspace",
+      "ok": true,
+      "ms": 19806,
+      "detail": ""
+    },
+    {
+      "name": "tablet widths 768 and 1024: all pages, both themes, no horizontal overflow, no console errors",
+      "ok": true,
+      "ms": 32381,
+      "detail": ""
+    },
+    {
+      "name": "delete: removes rows, files and search index",
+      "ok": true,
+      "ms": 1130,
+      "detail": "files before: 38a6e6567a5a4adebe3436e17139e4fa.pdf, 38a6e6567a5a4adebe3436e17139e4fa, 38a6e6567a5a4adebe3436e17139e4fa.faiss; after: none"
+    }
+  ],
+  "consoleErrors": [],
+  "failedRequests": []
+}

@@ -1,0 +1,37 @@
+{
+  "category": "certificate",
+  "variant": "B",
+  "fields": {
+    "recipient_name": "Karim Tawfik",
+    "issuing_organization": "Aurora Skills Foundation",
+    "certificate_title": "Certificate of Excellence",
+    "issue_date": "12 February 2026",
+    "expiration_date": null
+  },
+  "qa": [
+    {
+      "q": "Who is the recipient of this certificate?",
+      "a": [
+        "Karim Tawfik"
+      ],
+      "field": "recipient_name"
+    },
+    {
+      "q": "Who issued this document?",
+      "a": [
+        "Aurora Skills Foundation"
+      ],
+      "field": "issuing_organization"
+    },
+    {
+      "q": "When was this document issued?",
+      "a": [
+        "12 February 2026"
+      ],
+      "field": "issue_date"
+    }
+  ],
+  "page_text": [
+    "AURORA SKILLS FOUNDATION\nCERTIFICATE OF EXCELLENCE\nProudly presented to\nKarim Tawfik\nin recognition of completing Introduction to Machine Learning\nAwarded on 12 February 2026  Awarded by Aurora Skills Foundation\nCredential ID: CRT-60715"
+  ]
+}

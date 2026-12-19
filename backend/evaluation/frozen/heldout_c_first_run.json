@@ -1,0 +1,794 @@
+{
+  "generated": "2026-12-14T22:04:31",
+  "notes": [],
+  "native_dev": {
+    "name": "development layouts A and B (10 seeds each)",
+    "docs": 140,
+    "classification": {
+      "n": 140,
+      "accuracy": 1.0,
+      "macro_f1": 1.0,
+      "per_class": {
+        "invoice": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 20
+        },
+        "form": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 20
+        },
+        "university_document": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 20
+        },
+        "academic_transcript": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 20
+        },
+        "certificate": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 20
+        },
+        "business_document": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 20
+        },
+        "other": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 20
+        }
+      },
+      "errors": {}
+    },
+    "extraction": {
+      "precision": 0.999,
+      "recall": 0.999,
+      "f1": 0.999,
+      "tp": 769,
+      "fp": 1,
+      "fn": 1
+    },
+    "per_field": {
+      "academic_term": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 20,
+        "fp": 0,
+        "fn": 0
+      },
+      "buyer_name": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 20,
+        "fp": 0,
+        "fn": 0
+      },
+      "certificate_title": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 20,
+        "fp": 0,
+        "fn": 0
+      },
+      "courses": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 160,
+        "fp": 0,
+        "fn": 0
+      },
+      "currency": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 20,
+        "fp": 0,
+        "fn": 0
+      },
+      "date_of_birth": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 20,
+        "fp": 0,
+        "fn": 0
+      },
+      "due_date": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 20,
+        "fp": 0,
+        "fn": 0
+      },
+      "email": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 20,
+        "fp": 0,
+        "fn": 0
+      },
+      "expiration_date": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 10,
+        "fp": 0,
+        "fn": 0
+      },
+      "faculty": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 40,
+        "fp": 0,
+        "fn": 0
+      },
+      "form_title": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 20,
+        "fp": 0,
+        "fn": 0
+      },
+      "full_name": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 20,
+        "fp": 0,
+        "fn": 0
+      },
+      "gpa": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 40,
+        "fp": 0,
+        "fn": 0
+      },
+      "invoice_date": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 20,
+        "fp": 0,
+        "fn": 0
+      },
+      "invoice_number": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 20,
+        "fp": 0,
+        "fn": 0
+      },
+      "issue_date": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 20,
+        "fp": 0,
+        "fn": 0
+      },
+      "issuing_organization": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 20,
+        "fp": 0,
+        "fn": 0
+      },
+      "national_id": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 20,
+        "fp": 0,
+        "fn": 0
+      },
+      "recipient_name": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 20,
+        "fp": 0,
+        "fn": 0
+      },
+      "reference_number": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 20,
+        "fp": 0,
+        "fn": 0
+      },
+      "seller_name": {
+        "precision": 0.95,
+        "recall": 0.95,
+        "f1": 0.95,
+        "tp": 19,
+        "fp": 1,
+        "fn": 1
+      },
+      "student_id": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 40,
+        "fp": 0,
+        "fn": 0
+      },
+      "student_name": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 40,
+        "fp": 0,
+        "fn": 0
+      },
+      "subtotal": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 20,
+        "fp": 0,
+        "fn": 0
+      },
+      "tax_amount": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 20,
+        "fp": 0,
+        "fn": 0
+      },
+      "total_amount": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 20,
+        "fp": 0,
+        "fn": 0
+      },
+      "university_name": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 40,
+        "fp": 0,
+        "fn": 0
+      }
+    }
+  },
+  "native_heldout": {
+    "name": "held-out layout C (10 seeds)",
+    "docs": 70,
+    "classification": {
+      "n": 70,
+      "accuracy": 1.0,
+      "macro_f1": 1.0,
+      "per_class": {
+        "invoice": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 10
+        },
+        "form": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 10
+        },
+        "university_document": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 10
+        },
+        "academic_transcript": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 10
+        },
+        "certificate": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 10
+        },
+        "business_document": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 10
+        },
+        "other": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 10
+        }
+      },
+      "errors": {}
+    },
+    "extraction": {
+      "precision": 0.965,
+      "recall": 0.911,
+      "f1": 0.937,
+      "tp": 328,
+      "fp": 12,
+      "fn": 32
+    },
+    "per_field": {
+      "academic_term": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 10,
+        "fn": 10
+      },
+      "buyer_name": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 10,
+        "fp": 0,
+        "fn": 0
+      },
+      "certificate_title": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 10,
+        "fp": 0,
+        "fn": 0
+      },
+      "courses": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 60,
+        "fp": 0,
+        "fn": 0
+      },
+      "currency": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 10,
+        "fp": 0,
+        "fn": 0
+      },
+      "date_of_birth": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 10,
+        "fp": 0,
+        "fn": 0
+      },
+      "due_date": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 10,
+        "fp": 0,
+        "fn": 0
+      },
+      "email": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 10,
+        "fp": 0,
+        "fn": 0
+      },
+      "faculty": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 20,
+        "fp": 0,
+        "fn": 0
+      },
+      "form_title": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 10,
+        "fp": 0,
+        "fn": 0
+      },
+      "full_name": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 10,
+        "fp": 0,
+        "fn": 0
+      },
+      "gpa": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 20,
+        "fp": 0,
+        "fn": 0
+      },
+      "invoice_date": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 10
+      },
+      "invoice_number": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 10,
+        "fp": 0,
+        "fn": 0
+      },
+      "issue_date": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 10,
+        "fp": 0,
+        "fn": 0
+      },
+      "issuing_organization": {
+        "precision": 0.8,
+        "recall": 0.8,
+        "f1": 0.8,
+        "tp": 8,
+        "fp": 2,
+        "fn": 2
+      },
+      "national_id": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 10,
+        "fp": 0,
+        "fn": 0
+      },
+      "recipient_name": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 10,
+        "fp": 0,
+        "fn": 0
+      },
+      "reference_number": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 10,
+        "fp": 0,
+        "fn": 0
+      },
+      "seller_name": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 10,
+        "fp": 0,
+        "fn": 0
+      },
+      "student_id": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 20,
+        "fp": 0,
+        "fn": 0
+      },
+      "student_name": {
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.667,
+        "tp": 10,
+        "fp": 0,
+        "fn": 10
+      },
+      "subtotal": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 10,
+        "fp": 0,
+        "fn": 0
+      },
+      "tax_amount": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 10,
+        "fp": 0,
+        "fn": 0
+      },
+      "total_amount": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 10,
+        "fp": 0,
+        "fn": 0
+      },
+      "university_name": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "tp": 20,
+        "fp": 0,
+        "fn": 0
+      }
+    }
+  },
+  "ocr_scans": {
+    "n": 48,
+    "by_degradation": {
+      "clean": {
+        "cer": 0.0111,
+        "wer": 0.0363,
+        "n": 8
+      },
+      "skew": {
+        "cer": 0.0459,
+        "wer": 0.2232,
+        "n": 8
+      },
+      "noise": {
+        "cer": 0.0986,
+        "wer": 0.1908,
+        "n": 8
+      },
+      "lighting": {
+        "cer": 0.0296,
+        "wer": 0.1709,
+        "n": 8
+      },
+      "lowres": {
+        "cer": 0.0608,
+        "wer": 0.1702,
+        "n": 8
+      },
+      "photo": {
+        "cer": 0.0901,
+        "wer": 0.3013,
+        "n": 8
+      }
+    },
+    "overall": {
+      "cer": 0.056,
+      "wer": 0.1821,
+      "avg_seconds_per_page": 1.32
+    },
+    "classification_on_scans": {
+      "n": 48,
+      "accuracy": 1.0,
+      "macro_f1": 0.571,
+      "per_class": {
+        "invoice": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 12
+        },
+        "form": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 12
+        },
+        "university_document": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "academic_transcript": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 12
+        },
+        "certificate": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 12
+        },
+        "business_document": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "other": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        }
+      },
+      "errors": {}
+    },
+    "extraction_on_scans": {
+      "precision": 0.922,
+      "recall": 0.689,
+      "f1": 0.789,
+      "tp": 248,
+      "fp": 21,
+      "fn": 112
+    }
+  },
+  "qa": {
+    "calibration": {
+      "dev_answerable": 84,
+      "dev_unanswerable": 120,
+      "chosen": {
+        "retrieval": 0.18,
+        "qa": 0.0
+      },
+      "dev_answered_correct": 0.631,
+      "dev_abstained_unanswerable": 0.925,
+      "score_distributions": {
+        "answerable_correct_retrieval_mean": 0.372,
+        "answerable_correct_span_score_mean": 0.693,
+        "unanswerable_retrieval_mean": 0.073,
+        "unanswerable_span_score_mean": 0.359
+      }
+    },
+    "calibration_curve_top": [
+      {
+        "retrieval": 0.18,
+        "qa": 0.0,
+        "answered_correct": 0.631,
+        "abstained_unanswerable": 0.925,
+        "balanced": 0.778
+      },
+      {
+        "retrieval": 0.18,
+        "qa": 0.02,
+        "answered_correct": 0.631,
+        "abstained_unanswerable": 0.925,
+        "balanced": 0.778
+      },
+      {
+        "retrieval": 0.18,
+        "qa": 0.04,
+        "answered_correct": 0.631,
+        "abstained_unanswerable": 0.925,
+        "balanced": 0.778
+      },
+      {
+        "retrieval": 0.18,
+        "qa": 0.06,
+        "answered_correct": 0.631,
+        "abstained_unanswerable": 0.925,
+        "balanced": 0.778
+      },
+      {
+        "retrieval": 0.2,
+        "qa": 0.0,
+        "answered_correct": 0.595,
+        "abstained_unanswerable": 0.958,
+        "balanced": 0.777
+      }
+    ],
+    "heldout_docs": 18,
+    "hybrid_pipeline": {
+      "answerable_questions": 42,
+      "accuracy": 1.0,
+      "answered_rate": 1.0,
+      "precision_when_answered": 1.0,
+      "evidence_available_rate": 1.0,
+      "grounding_correct_rate": 1.0,
+      "unanswerable_questions": 90,
+      "abstention_rate_on_unanswerable": 0.933,
+      "false_answers_on_unanswerable": 6,
+      "by_method": {
+        "extracted-field": 42
+      },
+      "wrong_examples": []
+    },
+    "transformer_qa_only": {
+      "answerable_questions": 42,
+      "accuracy": 0.738,
+      "answered_rate": 0.952,
+      "precision_when_answered": 0.775,
+      "evidence_available_rate": 1.0,
+      "grounding_correct_rate": 1.0,
+      "unanswerable_questions": 90,
+      "abstention_rate_on_unanswerable": 0.933,
+      "false_answers_on_unanswerable": 6,
+      "by_method": {
+        "transformer-qa": 40
+      },
+      "wrong_examples": [
+        {
+          "q": "Who issued the invoice?",
+          "expected": [
+            "Cedar & Pine Supplies LLC"
+          ],
+          "got": "Summit Education Services",
+          "method": "transformer-qa"
+        },
+        {
+          "q": "What is the student's GPA?",
+          "expected": [
+            "3.26"
+          ],
+          "got": "No:  280744\nSchool",
+          "method": "transformer-qa"
+        },
+        {
+          "q": "What is the email address?",
+          "expected": [
+            "haddad93@example.org"
+          ],
+          "got": "ID No.:  EMP-54101",
+          "method": "transformer-qa"
+        },
+        {
+          "q": "Who issued the invoice?",
+          "expected": [
+            "Harbor Light Trading Co."
+          ],
+          "got": "Delta Construction Group",
+          "method": "transformer-qa"
+        },
+        {
+          "q": "What is the student's GPA?",
+          "expected": [
+            "3.26"
+          ],
+          "got": "No:  858568\nSchool",
+          "method": "transformer-qa"
+        },
+        {
+          "q": "What is the email address?",
+          "expected": [
+            "darwish58@example.org"
+          ],
+          "got": "EMP-41296",
+          "method": "transformer-qa"
+        }
+      ]
+    },
+    "cross_type_unanswerable": {
+      "n": 18,
+      "abstained": 14
+    }
+  },
+  "runtime_minutes": 2.5
+}

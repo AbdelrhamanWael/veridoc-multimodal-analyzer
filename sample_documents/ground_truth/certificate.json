@@ -1,0 +1,37 @@
+{
+  "category": "certificate",
+  "variant": "A",
+  "fields": {
+    "recipient_name": "Nadine Abbas",
+    "issuing_organization": "Meridian Training Institute",
+    "certificate_title": "Certificate of Excellence",
+    "issue_date": "March 20, 2026",
+    "expiration_date": "March 20, 2028"
+  },
+  "qa": [
+    {
+      "q": "Who is the recipient of this certificate?",
+      "a": [
+        "Nadine Abbas"
+      ],
+      "field": "recipient_name"
+    },
+    {
+      "q": "Who issued this document?",
+      "a": [
+        "Meridian Training Institute"
+      ],
+      "field": "issuing_organization"
+    },
+    {
+      "q": "When was this document issued?",
+      "a": [
+        "March 20, 2026"
+      ],
+      "field": "issue_date"
+    }
+  ],
+  "page_text": [
+    "MERIDIAN TRAINING INSTITUTE\nCERTIFICATE OF EXCELLENCE\nThis is to certify that\nNadine Abbas\nhas successfully completed the course Cybersecurity Awareness\nand has met all requirements of the program.\nDate of Issue: March 20, 2026  Issued by: Meridian Training Institute\nCertificate No: CRT-93869\nValid until: March 20, 2028"
+  ]
+}

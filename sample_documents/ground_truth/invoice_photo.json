@@ -1,0 +1,55 @@
+{
+  "category": "invoice",
+  "variant": "A",
+  "fields": {
+    "invoice_number": "INV-2026-1740",
+    "invoice_date": "January 3, 2026",
+    "due_date": "February 2, 2026",
+    "seller_name": "Marlowe Systems Co.",
+    "buyer_name": "Oasis Travel Agency",
+    "subtotal": "EUR 985.95",
+    "tax_amount": "EUR 49.30",
+    "total_amount": "EUR 1,035.25",
+    "currency": "EUR"
+  },
+  "qa": [
+    {
+      "q": "What is the total amount of this invoice?",
+      "a": [
+        "EUR 1,035.25"
+      ],
+      "field": "total_amount"
+    },
+    {
+      "q": "What is the invoice number?",
+      "a": [
+        "INV-2026-1740"
+      ],
+      "field": "invoice_number"
+    },
+    {
+      "q": "Who issued the invoice?",
+      "a": [
+        "Marlowe Systems Co."
+      ],
+      "field": "seller_name"
+    },
+    {
+      "q": "What is the due date?",
+      "a": [
+        "February 2, 2026"
+      ],
+      "field": "due_date"
+    },
+    {
+      "q": "Who is the invoice billed to?",
+      "a": [
+        "Oasis Travel Agency"
+      ],
+      "field": "buyer_name"
+    }
+  ],
+  "page_text": [
+    "Marlowe Systems Co.  INVOICE\n93 Market Street, Springfield\nBill To:  Invoice Number:  INV-2026-1740\nOasis Travel Agency  Invoice Date:  January 3, 2026\n64 Lake Road, Riverton  Due Date:  February 2, 2026\nDescription  Qty  Unit Price  Amount\nA4 copy paper, 5 reams  2  EUR 28.50  EUR 57.00\nFiling cabinet, 3 drawer  6  EUR 134.00  EUR 804.00\nLED desk lamp  5  EUR 24.99  EUR 124.95\nSubtotal  EUR 985.95\nTax (5%)  EUR 49.30\nTotal  EUR 1,035.25\nPayment terms: bank transfer within the due date. Thank you for your business."
+  ]
+}

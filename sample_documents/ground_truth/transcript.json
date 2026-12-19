@@ -1,0 +1,69 @@
+{
+  "category": "academic_transcript",
+  "variant": "A",
+  "fields": {
+    "student_name": "Samir Sabry",
+    "student_id": "20266721",
+    "university_name": "Delta Institute of Technology",
+    "faculty": "Faculty of Arts",
+    "gpa": "2.80",
+    "courses": [
+      "Machine Learning",
+      "Database Systems",
+      "Technical Writing",
+      "Probability and Statistics",
+      "Linear Algebra",
+      "Computer Networks",
+      "Principles of Economics",
+      "Operating Systems"
+    ]
+  },
+  "qa": [
+    {
+      "q": "What is the student's GPA?",
+      "a": [
+        "2.80"
+      ],
+      "field": "gpa"
+    },
+    {
+      "q": "What is the student's name?",
+      "a": [
+        "Samir Sabry"
+      ],
+      "field": "student_name"
+    },
+    {
+      "q": "What is the student ID?",
+      "a": [
+        "20266721"
+      ],
+      "field": "student_id"
+    },
+    {
+      "q": "Which university issued this transcript?",
+      "a": [
+        "Delta Institute of Technology"
+      ],
+      "field": "university_name"
+    },
+    {
+      "q": "Which courses are listed in the transcript?",
+      "a": [
+        "Machine Learning",
+        "Database Systems",
+        "Technical Writing",
+        "Probability and Statistics",
+        "Linear Algebra",
+        "Computer Networks",
+        "Principles of Economics",
+        "Operating Systems"
+      ],
+      "field": "courses",
+      "kind": "list"
+    }
+  ],
+  "page_text": [
+    "DELTA INSTITUTE OF TECHNOLOGY\nOFFICIAL ACADEMIC TRANSCRIPT\nStudent Name:  Samir Sabry  Student ID:  20266721\nFaculty:  Faculty of Arts\nProgram:  Bachelor of Science\nFall 2023\nCode  Course Title  Credits  Grade\nCSE401  Machine Learning  4  C+\nCSE305  Database Systems  3  C+\nENG120  Technical Writing  3  B\nMTH202  Probability and Statistics  3  B-\nSpring 2024\nCode  Course Title  Credits  Grade\nMTH201  Linear Algebra  4  B+\nCSE330  Computer Networks  3  B\nECO101  Principles of Economics  3  B-\nCSE320  Operating Systems  2  B+\nCumulative GPA:  2.80  Total Credit Hours:  25\nRegistrar's Office - this transcript is issued for informational purposes."
+  ]
+}

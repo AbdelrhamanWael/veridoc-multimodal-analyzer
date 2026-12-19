@@ -1,0 +1,55 @@
+{
+  "category": "invoice",
+  "variant": "A",
+  "fields": {
+    "invoice_number": "INV-2026-9737",
+    "invoice_date": "March 16, 2026",
+    "due_date": "March 30, 2026",
+    "seller_name": "Skyline Print Works Inc.",
+    "buyer_name": "Lotus Design Studio",
+    "subtotal": "$1,610.50",
+    "tax_amount": "$161.05",
+    "total_amount": "$1,771.55",
+    "currency": "USD"
+  },
+  "qa": [
+    {
+      "q": "What is the total amount of this invoice?",
+      "a": [
+        "$1,771.55"
+      ],
+      "field": "total_amount"
+    },
+    {
+      "q": "What is the invoice number?",
+      "a": [
+        "INV-2026-9737"
+      ],
+      "field": "invoice_number"
+    },
+    {
+      "q": "Who issued the invoice?",
+      "a": [
+        "Skyline Print Works Inc."
+      ],
+      "field": "seller_name"
+    },
+    {
+      "q": "What is the due date?",
+      "a": [
+        "March 30, 2026"
+      ],
+      "field": "due_date"
+    },
+    {
+      "q": "Who is the invoice billed to?",
+      "a": [
+        "Lotus Design Studio"
+      ],
+      "field": "buyer_name"
+    }
+  ],
+  "page_text": [
+    "Skyline Print Works Inc.  INVOICE\n49 Market Street, Springfield\nBill To:  Invoice Number:  INV-2026-9737\nLotus Design Studio  Invoice Date:  March 16, 2026\n58 Lake Road, Riverton  Due Date:  March 30, 2026\nDescription  Qty  Unit Price  Amount\nWhiteboard 120x90 cm  1  $76.50  $76.50\nMonitor arm bracket  5  $58.00  $290.00\nA4 copy paper, 5 reams  6  $28.50  $171.00\nLaser printer toner cartridge  2  $64.00  $128.00\nErgonomic office chair  5  $189.00  $945.00\nSubtotal  $1,610.50\nTax (10%)  $161.05\nTotal  $1,771.55\nPayment terms: bank transfer within the due date. Thank you for your business."
+  ]
+}

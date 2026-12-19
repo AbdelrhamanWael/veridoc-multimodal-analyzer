@@ -1,0 +1,14 @@
+# environments and dependencies
+.env
+backend/.venv/
+frontend/node_modules/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# build output
+frontend/dist/
+
+# runtime data (documents, database, vector indexes, logs)
+storage/*
+!storage/.gitkeep

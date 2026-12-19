@@ -1,0 +1,37 @@
+{
+  "category": "form",
+  "variant": "A",
+  "fields": {
+    "form_title": "STUDENT REGISTRATION FORM",
+    "full_name": "Samir Tawfik",
+    "date_of_birth": "1992-10-20",
+    "national_id": "21012608706584",
+    "email": "samir.tawfik80@example.com"
+  },
+  "qa": [
+    {
+      "q": "What is the applicant's full name?",
+      "a": [
+        "Samir Tawfik"
+      ],
+      "field": "full_name"
+    },
+    {
+      "q": "What is the date of birth?",
+      "a": [
+        "1992-10-20"
+      ],
+      "field": "date_of_birth"
+    },
+    {
+      "q": "What is the email address?",
+      "a": [
+        "samir.tawfik80@example.com"
+      ],
+      "field": "email"
+    }
+  ],
+  "page_text": [
+    "STUDENT REGISTRATION FORM\nPlease complete all fields in block letters\nFull Name:  Samir Tawfik\nDate of Birth:  1992-10-20\nNational ID:  21012608706584\nEmail:  samir.tawfik80@example.com\nPhone:  +20 1058108240\nProgram:  Mechanical Engineering\nDate:  2026-02-15\n[x] I confirm the information above is correct\n[ ] I would like to receive email updates"
+  ]
+}

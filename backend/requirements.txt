@@ -1,0 +1,24 @@
+# Web / API
+fastapi>=0.115
+uvicorn[standard]>=0.30
+python-multipart>=0.0.9
+pydantic>=2.7
+pydantic-settings>=2.3
+# Database
+sqlalchemy>=2.0
+alembic>=1.13
+# Computer vision / OCR / PDF
+opencv-python-headless>=4.9
+pytesseract>=0.3.10
+pymupdf>=1.24
+pillow>=10.3
+numpy>=1.26
+# NLP / transformers / vector search (torch installed separately, CPU build: see README)
+transformers>=4.44
+sentence-transformers>=3.0
+faiss-cpu>=1.8
+scikit-learn>=1.5
+# Testing
+pytest>=8.0
+httpx>=0.27
+reportlab>=4.2
