@@ -15,20 +15,59 @@ import { useWorkspace } from '@/store/ui'
 import type { DocDetail, PageBox } from '@/types/api'
 
 const confColor = (c: number) => (c >= 80 ? 'var(--success)' : c >= 60 ? 'var(--warning)' : 'var(--destructive)')
+const lmv3Colors = { HEADER: '#2563eb', QUESTION: '#16a34a', ANSWER: '#ea580c' } as const
+const yoloColors: Record<string, string> = { SIGNATURE: '#9333ea', STAMP: '#dc2626', LOGO: '#0891b2' }
+const hsvColors: Record<string, string> = { blue: '#2563eb', red: '#dc2626', yellow: '#eab308' }
 
 function Overlay({ doc, page, width, height }: { doc: DocDetail; page: number; width: number; height: number }) {
-  const { highlight, showOcr, variant } = useWorkspace()
+  const { highlight, showOcr, variant, layoutlmv3Entities, combinedOverlay } = useWorkspace()
   const words = usePage(doc.id, page, true, showOcr && variant === 'original')
   const boxes: PageBox[] = (highlight?.boxes ?? []).filter((b) => b.page === page)
+  const lmv3Boxes = (layoutlmv3Entities ?? []).filter((e) => e.page === page)
+  const yoloBoxes = (combinedOverlay?.yolo ?? []).filter((d) => d.page === page)
+  const hsvBoxes = (combinedOverlay?.hsv ?? []).filter((h) => h.page === page)
   const tone = highlight?.tone === 'evidence' ? 'var(--ai-to)' : 'var(--primary)'
   const pad = 3
 
   return (
-    <div className="pointer-events-none absolute inset-0" style={{ width, height }} aria-hidden={boxes.length === 0}>
+    <div className="pointer-events-none absolute inset-0" style={{ width, height }} aria-hidden={boxes.length === 0 && lmv3Boxes.length === 0 && yoloBoxes.length === 0 && hsvBoxes.length === 0}>
       {showOcr && variant === 'original' && words.data?.lines.flatMap((l) => l.words ?? []).map((w, i) => (
         <span key={i} className="absolute rounded-[2px]" title={`${w.text} (${Math.round(w.conf)})`}
           style={{ left: `${w.box[0] * 100}%`, top: `${w.box[1] * 100}%`, width: `${(w.box[2] - w.box[0]) * 100}%`, height: `${(w.box[3] - w.box[1]) * 100}%`, outline: `1px solid ${confColor(w.conf)}`, background: `color-mix(in oklch, ${confColor(w.conf)} 10%, transparent)` }} />
       ))}
+      {variant === 'original' && hsvBoxes.map((h, i) => {
+        const c = hsvColors[h.color] ?? '#eab308'
+        return (
+          <span key={`hsv-${i}`} className="absolute rounded-[3px]" title={`HSV ${h.color} ink`}
+            style={{
+              left: `${h.bbox.x0 * 100}%`, top: `${h.bbox.y0 * 100}%`,
+              width: `${(h.bbox.x1 - h.bbox.x0) * 100}%`, height: `${(h.bbox.y1 - h.bbox.y0) * 100}%`,
+              border: `1.5px dashed ${c}`, background: `color-mix(in srgb, ${c} 10%, transparent)`,
+            }} />
+        )
+      })}
+      {variant === 'original' && yoloBoxes.map((d, i) => {
+        const c = yoloColors[d.label] ?? '#9333ea'
+        return (
+          <span key={`yolo-${i}`} className="absolute rounded-[4px]" title={`YOLO ${d.label} (${Math.round(d.confidence * 100)}%)`}
+            style={{
+              left: `${d.bbox.x0 * 100}%`, top: `${d.bbox.y0 * 100}%`,
+              width: `${(d.bbox.x1 - d.bbox.x0) * 100}%`, height: `${(d.bbox.y1 - d.bbox.y0) * 100}%`,
+              border: `2px solid ${c}`, background: `color-mix(in srgb, ${c} 14%, transparent)`,
+            }} />
+        )
+      })}
+      {variant === 'original' && lmv3Boxes.map((e, i) => {
+        const c = lmv3Colors[e.label]
+        return (
+          <span key={`lmv3-${i}`} className="absolute rounded-[3px]" title={`${e.label}: ${e.text} (${Math.round(e.score * 100)}%)`}
+            style={{
+              left: `${e.bbox.x0 * 100}%`, top: `${e.bbox.y0 * 100}%`,
+              width: `${(e.bbox.x1 - e.bbox.x0) * 100}%`, height: `${(e.bbox.y1 - e.bbox.y0) * 100}%`,
+              border: `1.5px solid ${c}`, background: `color-mix(in srgb, ${c} 12%, transparent)`,
+            }} />
+        )
+      })}
       <AnimatePresence>
         {variant === 'original' && boxes.map((b, i) => (
           <motion.span

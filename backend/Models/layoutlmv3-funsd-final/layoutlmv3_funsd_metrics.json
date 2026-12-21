@@ -1,0 +1,78 @@
+{
+  "model_name": "microsoft/layoutlmv3-base",
+  "dataset": "nielsr/funsd",
+  "splits": {
+    "train": 125,
+    "val": 24,
+    "test": 50
+  },
+  "hyperparameters": {
+    "max_steps": 350,
+    "learning_rate": 2e-05,
+    "weight_decay": 0.05,
+    "warmup_ratio": 0.1,
+    "max_grad_norm": 1.0,
+    "label_smoothing": 0.1,
+    "gradient_accumulation_steps": 4,
+    "best_step": 225
+  },
+  "class_weights": {
+    "O": 0.5993,
+    "B-HEADER": 2.0736,
+    "I-HEADER": 2.0254,
+    "B-QUESTION": 0.6661,
+    "I-QUESTION": 0.5335,
+    "B-ANSWER": 0.7794,
+    "I-ANSWER": 0.3227
+  },
+  "val_best": {
+    "loss": 1.2831,
+    "precision": 0.6512,
+    "recall": 0.7502,
+    "f1": 0.6972,
+    "accuracy": 0.7567,
+    "header_f1": 0.4625,
+    "question_f1": 0.7321,
+    "answer_f1": 0.6937
+  },
+  "before": {
+    "loss": 2.0524,
+    "precision": 0.0194,
+    "recall": 0.056,
+    "f1": 0.0288,
+    "accuracy": 0.0982,
+    "header_f1": 0.0092,
+    "question_f1": 0.054,
+    "answer_f1": 0.0125
+  },
+  "after": {
+    "loss": 1.1883,
+    "precision": 0.7308,
+    "recall": 0.821,
+    "f1": 0.7733,
+    "accuracy": 0.7691,
+    "header_f1": 0.4806,
+    "question_f1": 0.8119,
+    "answer_f1": 0.7716
+  },
+  "test_before": {
+    "loss": 2.0524,
+    "precision": 0.0194,
+    "recall": 0.056,
+    "f1": 0.0288,
+    "accuracy": 0.0982,
+    "header_f1": 0.0092,
+    "question_f1": 0.054,
+    "answer_f1": 0.0125
+  },
+  "test_after": {
+    "loss": 1.1883,
+    "precision": 0.7308,
+    "recall": 0.821,
+    "f1": 0.7733,
+    "accuracy": 0.7691,
+    "header_f1": 0.4806,
+    "question_f1": 0.8119,
+    "answer_f1": 0.7716
+  }
+}

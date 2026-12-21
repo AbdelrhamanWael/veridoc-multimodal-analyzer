@@ -17,7 +17,7 @@ from app.database.database import get_db
 from app.models import Document, DocumentPage, ExtractedField
 from app.schemas.api import (BulkDelete, DocumentDetail, DocumentList, DocumentOut, PageDetail, PageSummary, StageInfo, StatusOut)
 from app.services import document_service as ds
-from app.services import pdf_service
+from app.services import layoutlmv3_service, pdf_service, yolo_service
 from app.services.classification_service import match_shares
 from app.workers.processor import queue
 
@@ -213,3 +213,32 @@ def page_image(n: int, variant: str = Query("original", pattern="^(original|proc
 def full_text(doc: Document = Depends(get_doc)) -> dict:
     pages = [{"page": p.page_number, "text": p.text, "source": p.source} for p in doc.pages]
     return {"pages": pages, "full_text": "\n\n".join(p["text"] for p in pages)}
+
+
+@router.post("/{doc_id}/extract-layoutlmv3")
+def extract_layoutlmv3(doc: Document = Depends(get_doc)) -> dict:
+    if doc.status != "completed":
+        raise Conflict("Document processing has not completed yet.")
+    return layoutlmv3_service.extract_document(doc)
+
+
+@router.post("/{doc_id}/detect-elements")
+def detect_elements(
+    conf: float = Query(0.25, ge=0.05, le=0.95),
+    iou: float = Query(0.45, ge=0.1, le=0.95),
+    doc: Document = Depends(get_doc),
+) -> dict:
+    if doc.status != "completed":
+        raise Conflict("Document processing has not completed yet.")
+    return yolo_service.detect_document(doc, conf=conf, iou_thresh=iou)
+
+
+@router.post("/{doc_id}/extract-combined")
+def extract_combined(
+    conf: float = Query(0.25, ge=0.05, le=0.95),
+    iou: float = Query(0.45, ge=0.1, le=0.95),
+    doc: Document = Depends(get_doc),
+) -> dict:
+    if doc.status != "completed":
+        raise Conflict("Document processing has not completed yet.")
+    return yolo_service.combine_document(doc, conf=conf, iou_thresh=iou)

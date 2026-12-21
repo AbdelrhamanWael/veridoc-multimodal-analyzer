@@ -2,6 +2,8 @@
 extractive (the most central original sentences). Never generates text that is not in the document."""
 from __future__ import annotations
 
+import re
+
 import numpy as np
 
 from app.services.embedding_service import get_embedder
@@ -92,6 +94,51 @@ def form_labels_of(fields: list) -> list[str]:
     return (typed + [x.label for x in fields if x.group == "form_field"])[:6]
 
 
+_COMMON_SHORT_WORDS = frozenset({
+    "a", "i", "in", "on", "at", "to", "of", "by", "is", "it", "or", "an",
+    "as", "be", "we", "he", "no", "so", "up", "my", "do", "go", "if", "me", "us",
+})
+_LOW_OCR_NOTE = (
+    "Note: OCR confidence is low on this image, so extracted text may contain recognition errors. "
+    "Please upload a clearer scan or native PDF for best results."
+)
+
+
+def _is_noisy_sentence(s: str) -> bool:
+    """Detect garbled OCR or chart/table axis noise that should not be presented as a clean summary sentence."""
+    s = s.strip()
+    if not s:
+        return True
+    non_space = [c for c in s if not c.isspace()]
+    if not non_space:
+        return True
+    sym_ratio = sum(1 for c in non_space if not c.isalnum() and c not in ".,;:'\"()-/%$") / len(non_space)
+    if "|" in s or sym_ratio > 0.16:
+        return True
+
+    tokens = re.findall(r"[A-Za-z0-9]+(?:[.'-][A-Za-z0-9]+)*", s)
+    if len(tokens) < 4:
+        return True
+
+    real_words = [t for t in tokens if re.search(r"[A-Za-z]{3,}", t)]
+    if len(real_words) < 2:
+        return True
+
+    fragments = sum(
+        1 for t in tokens
+        if (t.isalpha() and len(t) <= 2 and t.lower() not in _COMMON_SHORT_WORDS)
+        or re.fullmatch(r"\d+(?:\.\d+)?", t)
+    )
+    if fragments / len(tokens) > 0.28:
+        return True
+
+    low_tokens = [t.lower() for t in tokens]
+    if len(tokens) >= 6 and (len(set(low_tokens)) / len(tokens)) < 0.55:
+        return True
+
+    return False
+
+
 def summarize(category: str, fields: list[FieldResult], layouts: list[PageLayout]) -> tuple[str, str]:
     """Returns (summary, method) where method is 'from-extracted-fields' or 'extractive'."""
     f = {x.name: x for x in fields}
@@ -99,23 +146,35 @@ def summarize(category: str, fields: list[FieldResult], layouts: list[PageLayout
     claims = compose_claims(category, f, n, form_labels_of(fields))
     if claims:
         return join_claims(claims), "from-extracted-fields"
-    return extractive_summary("\n".join(l.text for lay in layouts for l in lay.lines))
+    ocr_confs = [lay.mean_confidence for lay in layouts if lay.source == "ocr" and lay.mean_confidence is not None]
+    mean_ocr = sum(ocr_confs) / len(ocr_confs) if ocr_confs else None
+    return extractive_summary("\n".join(l.text for lay in layouts for l in lay.lines), ocr_confidence=mean_ocr)
 
 
-def extractive_summary(text: str) -> tuple[str, str]:
+def extractive_summary(text: str, *, ocr_confidence: float | None = None) -> tuple[str, str]:
     sents = sentences(text)
     if not sents:
         return "No readable text was found in this document.", "extractive"
-    if len(sents) <= 2:
-        return " ".join(sents), "extractive"
-    try:
-        vecs = get_embedder().encode(sents[:60])
-        centroid = vecs.mean(axis=0)
-        sc = vecs @ centroid
-        order = sorted(np.argsort(-sc)[:2])
-        return " ".join(sents[i] for i in order), "extractive"
-    except Exception:
-        return " ".join(sents[:2]), "extractive"
+    low_ocr = ocr_confidence is not None and ocr_confidence < 70.0
+    clean = [s for s in sents if not _is_noisy_sentence(s)]
+    if not clean:
+        return _LOW_OCR_NOTE, "extractive"
+
+    if len(clean) <= 2:
+        summary_text = " ".join(clean)
+    else:
+        try:
+            vecs = get_embedder().encode(clean[:60])
+            centroid = vecs.mean(axis=0)
+            sc = vecs @ centroid
+            order = sorted(np.argsort(-sc)[:2])
+            summary_text = " ".join(clean[i] for i in order)
+        except Exception:
+            summary_text = " ".join(clean[:2])
+
+    if low_ocr:
+        return f"{_LOW_OCR_NOTE} {summary_text}", "extractive"
+    return summary_text, "extractive"
 
 
 def current_claims(doc) -> list[Claim] | None:  # noqa: ANN001
@@ -133,7 +192,7 @@ def rebuild_summary(doc) -> str:  # noqa: ANN001
     if claims:
         text, method = join_claims(claims), "from-extracted-fields"
     else:
-        text, method = extractive_summary("\n".join(p.text for p in doc.pages))
+        text, method = extractive_summary("\n".join(p.text for p in doc.pages), ocr_confidence=doc.ocr_confidence)
     doc.summary = text
     doc.classification_detail = {**(doc.classification_detail or {}), "summary_method": method}
     return text

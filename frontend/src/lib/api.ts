@@ -1,6 +1,6 @@
 import type {
-  Analytics, AskResponse, ChatMessage, Doc, DocDetail, DocList, Field, ModelStatus, Overview, PageDetail,
-  SettingsResponse, SettingsValues, StatusOut, SystemInfo,
+  Analytics, AskResponse, ChatMessage, CombinedResult, Doc, DocDetail, DocList, Field, LayoutLMv3Result, LayoutLMv3Status, ModelStatus,
+  Overview, PageDetail, SettingsResponse, SettingsValues, StatusOut, SystemInfo, YoloResult, YoloStatus,
 } from '@/types/api'
 
 export class ApiError extends Error {
@@ -130,6 +130,11 @@ export const api = {
     thumbnailUrl: (id: string) => `${base}/documents/${id}/thumbnail`,
     pageImageUrl: (id: string, n: number, variant: 'original' | 'processed' = 'original', w?: number) =>
       `${base}/documents/${id}/pages/${n}/image${qs({ variant, w })}`,
+    extractLayoutLMv3: (id: string) => request<LayoutLMv3Result>(`/documents/${id}/extract-layoutlmv3`, { method: 'POST' }),
+    detectElements: (id: string, conf = 0.25, iou = 0.45) =>
+      request<YoloResult>(`/documents/${id}/detect-elements${qs({ conf, iou })}`, { method: 'POST' }),
+    extractCombined: (id: string, conf = 0.25, iou = 0.45) =>
+      request<CombinedResult>(`/documents/${id}/extract-combined${qs({ conf, iou })}`, { method: 'POST' }),
   },
   fields: {
     list: (id: string) => request<Field[]>(`/documents/${id}/fields`),
@@ -156,6 +161,8 @@ export const api = {
     warmup: (key: string) => request<ModelStatus>(`/system/models/${key}/warmup`, { method: 'POST' }),
     info: () => request<SystemInfo>('/system/info'),
     health: () => request<{ status: string; version: string }>('/health'),
+    layoutlmv3Status: () => request<LayoutLMv3Status>('/system/layoutlmv3-status'),
+    yoloStatus: () => request<YoloStatus>('/system/yolo-status'),
   },
 }
 

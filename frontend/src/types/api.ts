@@ -326,3 +326,135 @@ export interface ApiErrorBody {
   error?: { code?: string; message?: string }
   detail?: unknown
 }
+
+export type LayoutLMv3Label = 'HEADER' | 'QUESTION' | 'ANSWER'
+
+export interface LayoutLMv3Entity {
+  text: string
+  label: LayoutLMv3Label
+  score: number
+  page: number
+  bbox: PageBox
+}
+
+export interface LayoutLMv3Pair {
+  question: string
+  answer: string
+  question_score: number
+  answer_score: number
+  page: number
+  question_bbox: PageBox
+  answer_bbox: PageBox
+  relation: 'right' | 'below'
+}
+
+export interface LayoutLMv3TableCell {
+  text: string
+  score: number
+  bbox: PageBox
+}
+
+export interface LayoutLMv3TableRow {
+  cells: Record<string, LayoutLMv3TableCell | null>
+}
+
+export interface LayoutLMv3Table {
+  page: number
+  headers: LayoutLMv3TableCell[]
+  rows: LayoutLMv3TableRow[]
+}
+
+export interface LayoutLMv3Result {
+  status: 'ok' | 'model_not_ready'
+  document_id: string
+  model_dir: string
+  notebook_path: string
+  entities: LayoutLMv3Entity[]
+  headers?: LayoutLMv3Entity[]
+  pairs?: LayoutLMv3Pair[]
+  tables?: LayoutLMv3Table[]
+  unpaired?: LayoutLMv3Entity[]
+  counts: Record<LayoutLMv3Label, number>
+  latency_ms: number
+  message: string | null
+}
+
+export interface LayoutLMv3Metrics {
+  model_name?: string
+  dataset?: string
+  before?: Record<string, number>
+  after?: Record<string, number>
+}
+
+export interface LayoutLMv3Status {
+  ready: boolean
+  loaded: boolean
+  model_dir: string
+  notebook_path: string
+  metrics: LayoutLMv3Metrics | null
+  error: string | null
+}
+
+export interface YoloDetection {
+  label: string
+  confidence: number
+  page: number
+  bbox: PageBox
+}
+
+export interface YoloResult {
+  status: 'ok' | 'model_not_ready'
+  document_id: string
+  model_path: string
+  notebook_path: string
+  ultralytics_installed: boolean
+  detections: YoloDetection[]
+  counts: Record<string, number>
+  latency_ms: number
+  conf: number
+  iou: number
+  message: string | null
+}
+
+export interface YoloStatus {
+  ready: boolean
+  weights_found: boolean
+  ultralytics_installed: boolean
+  loaded: boolean
+  model_path: string
+  notebook_path: string
+  metrics: Record<string, unknown> | null
+  error: string | null
+}
+
+export interface HsvBox {
+  color: 'blue' | 'red' | 'yellow' | string
+  page: number
+  bbox: PageBox
+}
+
+export interface OverlapWarning {
+  page: number
+  source: string
+  visual_label: string
+  text_label: string
+  text: string
+  iou: number
+  visual_bbox: PageBox
+  text_bbox: PageBox
+  message: string
+}
+
+export interface CombinedResult {
+  document_id: string
+  latency_ms: number
+  layoutlmv3: LayoutLMv3Result
+  yolo: YoloResult
+  hsv: {
+    applied: boolean
+    max_coverage_ratio: number
+    counts: Record<string, number>
+    boxes: HsvBox[]
+  }
+  overlap_warnings: OverlapWarning[]
+}

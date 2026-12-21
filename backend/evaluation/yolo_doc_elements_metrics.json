@@ -1,0 +1,18 @@
+{
+  "model_name": "yolo11n",
+  "epochs_trained": 40,
+  "best_epoch": 40,
+  "precision": 0.9284,
+  "recall": 0.9145,
+  "map50": 0.9316,
+  "map50_95": 0.746,
+  "final_losses": {
+    "box_loss": 0.9056,
+    "cls_loss": 0.6317,
+    "dfl_loss": 1.1233
+  },
+  "classes": {
+    "0": "signature",
+    "1": "stamp"
+  }
+}

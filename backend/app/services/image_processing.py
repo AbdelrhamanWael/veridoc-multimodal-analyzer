@@ -136,6 +136,62 @@ def orientation_degrees(gray: np.ndarray) -> tuple[int, float]:
         return 0, 0.0
 
 
+def detect_and_mask_colored_ink(bgr: np.ndarray, *, min_area_ratio: float = 0.002) -> dict:
+    """Detect blue/red stamps & ink and yellow highlighter marks via HSV inRange (Lab 1).
+
+    Returns normalized (0..1) boxes, coverage_ratio, and a gently lightened grayscale copy
+    only when colored ink exceeds `min_area_ratio` (clean B&W scans are left untouched).
+    """
+    if bgr.ndim == 2:
+        return {"applied": False, "coverage_ratio": 0.0, "counts": {"blue": 0, "red": 0, "yellow": 0}, "boxes": [], "lightened_gray": None}
+
+    h, w = bgr.shape[:2]
+    hsv = cv2.cvtColor(bgr, cv2.COLOR_BGR2HSV)
+
+    blue_mask = cv2.inRange(hsv, np.array([95, 60, 40], dtype=np.uint8), np.array([135, 255, 255], dtype=np.uint8))
+    red_lo = cv2.inRange(hsv, np.array([0, 70, 40], dtype=np.uint8), np.array([10, 255, 255], dtype=np.uint8))
+    red_hi = cv2.inRange(hsv, np.array([170, 70, 40], dtype=np.uint8), np.array([180, 255, 255], dtype=np.uint8))
+    red_mask = cv2.bitwise_or(red_lo, red_hi)
+    yellow_mask = cv2.inRange(hsv, np.array([20, 80, 140], dtype=np.uint8), np.array([38, 255, 255], dtype=np.uint8))
+
+    masks = {"blue": blue_mask, "red": red_mask, "yellow": yellow_mask}
+    combined = cv2.bitwise_or(cv2.bitwise_or(blue_mask, red_mask), yellow_mask)
+    coverage = float(np.count_nonzero(combined)) / float(max(1, h * w))
+
+    boxes: list[dict] = []
+    counts = {"blue": 0, "red": 0, "yellow": 0}
+    min_comp_area = max(40.0, 0.0005 * h * w)
+    kernel = np.ones((5, 5), np.uint8)
+
+    for color_name, m in masks.items():
+        if np.count_nonzero(m) < min_comp_area:
+            continue
+        closed = cv2.morphologyEx(m, cv2.MORPH_CLOSE, kernel)
+        cnts, _ = cv2.findContours(closed, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        for c in cnts:
+            if cv2.contourArea(c) < min_comp_area:
+                continue
+            x, y, bw_c, bh_c = cv2.boundingRect(c)
+            counts[color_name] += 1
+            boxes.append({
+                "color": color_name,
+                "x0": round(x / w, 5),
+                "y0": round(y / h, 5),
+                "x1": round((x + bw_c) / w, 5),
+                "y1": round((y + bh_c) / h, 5),
+            })
+
+    if coverage < min_area_ratio or not boxes:
+        return {"applied": False, "coverage_ratio": round(coverage, 5), "counts": counts, "boxes": boxes, "lightened_gray": None}
+
+    gray = cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY)
+    # Gently lift colored ink/highlighter regions toward paper white so dark text underneath stays legible
+    suppress = cv2.dilate(combined, np.ones((3, 3), np.uint8), iterations=1) > 0
+    lightened = gray.copy()
+    lightened[suppress] = np.clip(0.35 * gray[suppress].astype(np.float32) + 0.65 * 245.0, 0, 255).astype(np.uint8)
+    return {"applied": True, "coverage_ratio": round(coverage, 5), "counts": counts, "boxes": boxes, "lightened_gray": lightened}
+
+
 # ----------------------------------------------------------------------------- pipeline
 def preprocess(bgr: np.ndarray, *, detect_rotation: bool = True, allow_perspective: bool = True) -> ProcessedImage:
     """Run the analysis-driven pipeline. `bgr` is the original frame (not modified)."""
@@ -174,7 +230,18 @@ def preprocess(bgr: np.ndarray, *, detect_rotation: bool = True, allow_perspecti
                 H = P.astype(np.float64) @ H
                 steps.append("perspective correction")
 
-    gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+    hsv_info = detect_and_mask_colored_ink(img)
+    metrics["hsv_ink"] = {
+        "applied": hsv_info["applied"],
+        "coverage_ratio": hsv_info["coverage_ratio"],
+        "counts": hsv_info["counts"],
+        "boxes": hsv_info["boxes"],
+    }
+    if hsv_info["applied"] and hsv_info["lightened_gray"] is not None:
+        gray = hsv_info["lightened_gray"]
+        steps.append("HSV colored-ink suppression")
+    else:
+        gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
 
     # 3. rotation correction (90 degree steps via Tesseract OSD)
     if detect_rotation:

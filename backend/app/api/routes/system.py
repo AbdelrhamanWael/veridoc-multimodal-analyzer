@@ -13,7 +13,7 @@ from app.core.exceptions import NotFoundError
 from app.database.database import get_db
 from app.models import Document
 from app.schemas.api import ModelStatus, SettingsUpdate
-from app.services import settings_service
+from app.services import layoutlmv3_service, settings_service, yolo_service
 from app.services.embedding_service import get_embedder
 from app.services.ocr_service import get_engine
 from app.services.qa_model import get_qa
@@ -96,3 +96,13 @@ def info(db: Session = Depends(get_db)) -> dict:
         "limits": {"max_upload_mb": s.max_upload_mb, "max_pdf_pages": s.max_pdf_pages, "accepted_types": ["PDF", "PNG", "JPG", "JPEG"]},
         "worker": {"threads": s.worker_threads},
     }
+
+
+@router.get("/system/layoutlmv3-status")
+def layoutlmv3_status() -> dict:
+    return layoutlmv3_service.get_status()
+
+
+@router.get("/system/yolo-status")
+def yolo_status() -> dict:
+    return yolo_service.get_status()

@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import type { PageBox } from '@/types/api'
+import type { HsvBox, LayoutLMv3Entity, PageBox, YoloDetection } from '@/types/api'
 
 export type Theme = 'light' | 'dark' | 'system'
 
@@ -52,6 +52,11 @@ export interface Highlight {
   tone: 'field' | 'evidence'
 }
 
+export interface CombinedOverlay {
+  yolo: YoloDetection[]
+  hsv: HsvBox[]
+}
+
 interface WorkspaceState {
   documentId: string | null
   page: number
@@ -59,6 +64,8 @@ interface WorkspaceState {
   showOcr: boolean
   variant: 'original' | 'processed'
   zoom: number
+  layoutlmv3Entities: LayoutLMv3Entity[] | null
+  combinedOverlay: CombinedOverlay | null
   reset: (documentId: string) => void
   setPage: (p: number) => void
   setHighlight: (h: Highlight | null) => void
@@ -66,6 +73,8 @@ interface WorkspaceState {
   setShowOcr: (v: boolean) => void
   setVariant: (v: 'original' | 'processed') => void
   setZoom: (z: number) => void
+  setLayoutlmv3Entities: (entities: LayoutLMv3Entity[] | null) => void
+  setCombinedOverlay: (overlay: CombinedOverlay | null) => void
 }
 
 export const useWorkspace = create<WorkspaceState>((set) => ({
@@ -75,13 +84,17 @@ export const useWorkspace = create<WorkspaceState>((set) => ({
   showOcr: false,
   variant: 'original',
   zoom: 1,
-  reset: (documentId) => set({ documentId, page: 1, highlight: null, variant: 'original', zoom: 1 }),
+  layoutlmv3Entities: null,
+  combinedOverlay: null,
+  reset: (documentId) => set({ documentId, page: 1, highlight: null, variant: 'original', zoom: 1, layoutlmv3Entities: null, combinedOverlay: null }),
   setPage: (page) => set({ page, highlight: null }),
   setHighlight: (highlight) => set({ highlight }),
   jumpTo: (highlight) => set({ highlight, page: highlight.boxes[0]?.page ?? 1 }),
   setShowOcr: (showOcr) => set({ showOcr }),
   setVariant: (variant) => set({ variant }),
   setZoom: (zoom) => set({ zoom: Math.min(3, Math.max(0.4, zoom)) }),
+  setLayoutlmv3Entities: (layoutlmv3Entities) => set({ layoutlmv3Entities }),
+  setCombinedOverlay: (combinedOverlay) => set({ combinedOverlay }),
 }))
 
 /** Open a document in the workspace already pointing at a piece of evidence (used from the assistant page). */

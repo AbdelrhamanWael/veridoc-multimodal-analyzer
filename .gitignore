@@ -12,3 +12,9 @@ frontend/dist/
 # runtime data (documents, database, vector indexes, logs)
 storage/*
 !storage/.gitkeep
+
+# large local model weights & archives (re-generated via Colab notebooks)
+*.safetensors
+*.bin
+*.pt
+*.zip

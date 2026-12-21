@@ -16,6 +16,10 @@ export const qk = {
   settings: ['settings'] as const,
   models: ['models'] as const,
   info: ['info'] as const,
+  layoutlmv3Status: ['layoutlmv3-status'] as const,
+  layoutlmv3Extract: (id: string) => ['layoutlmv3-extract', id] as const,
+  yoloStatus: ['yolo-status'] as const,
+  combined: (id: string) => ['combined', id] as const,
 }
 
 export const useDocuments = (p: ListParams) =>
@@ -60,6 +64,31 @@ export const useAnalytics = (days: number) => useQuery({ queryKey: qk.analytics(
 export const useSettings = () => useQuery({ queryKey: qk.settings, queryFn: api.system.settings, staleTime: 30_000 })
 export const useModels = () => useQuery({ queryKey: qk.models, queryFn: api.system.models, refetchInterval: 6000 })
 export const useSystemInfo = () => useQuery({ queryKey: qk.info, queryFn: api.system.info })
+export const useLayoutLMv3Status = () => useQuery({ queryKey: qk.layoutlmv3Status, queryFn: api.system.layoutlmv3Status, staleTime: 15_000 })
+
+export function useExtractLayoutLMv3(docId: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: () => api.documents.extractLayoutLMv3(docId),
+    onSuccess: (res) => {
+      qc.setQueryData(qk.layoutlmv3Extract(docId), res)
+    },
+    onError: (e: Error) => toast.error('LayoutLMv3 extraction failed', { description: e.message }),
+  })
+}
+
+export const useYoloStatus = () => useQuery({ queryKey: qk.yoloStatus, queryFn: api.system.yoloStatus, staleTime: 15_000 })
+
+export function useExtractCombined(docId: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ conf, iou }: { conf: number; iou: number }) => api.documents.extractCombined(docId, conf, iou),
+    onSuccess: (res) => {
+      qc.setQueryData(qk.combined(docId), res)
+    },
+    onError: (e: Error) => toast.error('Combined AI extraction failed', { description: e.message }),
+  })
+}
 
 export function useInvalidateAll() {
   const qc = useQueryClient()
